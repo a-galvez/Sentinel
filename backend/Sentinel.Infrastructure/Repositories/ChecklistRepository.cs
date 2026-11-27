@@ -1,40 +1,28 @@
 
 using Microsoft.EntityFrameworkCore;
+using Sentinel.Application.Abstractions;
 using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Domain.Entities;
+using Sentinel.Domain.Enums;
 using Sentinel.Infrastructure.Persistence;
 
 namespace Sentinel.Infrastructure.Repositories;
 
-public sealed class ChecklistRepository(AppDbContext db) : IChecklistRepository
+public sealed class ChecklistRepository(AppDbContext db, IClock clock) : IChecklistRepository
 {
-    public Task<ChecklistRequisito?> ObtenerPorIdAsync(Guid checklistRequisitoId, CancellationToken ct)
-        => db.ChecklistRequisitos
-            .SingleOrDefaultAsync(c => c.ChecklistRequisitoId == checklistRequisitoId, ct);
+    public async Task<ChecklistRequisito?> UpdateAsync(Guid id, EstadoRequisito estado)
+    {
+        var cr = await db.ChecklistRequisitos
+            .SingleOrDefaultAsync(c => c.ChecklistRequisitoId == id);
 
-    // Proyección fila + requisito en una sola consulta (nada de N+1).
-    // El orden final por `Orden` del catálogo lo aplica el llamador con OrdenesDeDocumentoAsync.
-    public async Task<List<FilaConRequisito>> FilasDeProductoAsync(Guid productoId, CancellationToken ct)
-        => await db.ChecklistRequisitos
-            .Where(c => c.ProductoId == productoId)
-            .Join(db.Requisitos, c => c.RequisitoId, r => r.RequisitoId, (c, r) => new FilaConRequisito(c, r))
-            .OrderBy(x => x.Fila.TipoTramiteId)
-            .ThenBy(x => x.Fila.RequisitoId)
-            .ToListAsync(ct);
+        if (cr is null) return null;
 
-    public async Task<List<FilaConRequisito>> FilasDeLicenciaAsync(Guid licenciaId, CancellationToken ct)
-        => await db.ChecklistRequisitos
-            .Where(c => c.LicenciaSanitariaId == licenciaId)
-            .Join(db.Requisitos, c => c.RequisitoId, r => r.RequisitoId, (c, r) => new FilaConRequisito(c, r))
-            .OrderBy(x => x.Fila.TipoTramiteId)
-            .ThenBy(x => x.Fila.RequisitoId)
-            .ToListAsync(ct);
+        cr.Estado = estado;
+        cr.FechaCumplimiento = estado == EstadoRequisito.Cumplido
+            ? clock.UtcAhora
+            : null;
 
-    public Task<bool> ExisteParaProductoAsync(Guid productoId, CancellationToken ct)
-        => db.ChecklistRequisitos.AnyAsync(c => c.ProductoId == productoId, ct);
-
-    public Task<bool> ExisteParaLicenciaAsync(Guid licenciaId, CancellationToken ct)
-        => db.ChecklistRequisitos.AnyAsync(c => c.LicenciaSanitariaId == licenciaId, ct);
-
-    public void Agregar(ChecklistRequisito fila) => db.ChecklistRequisitos.Add(fila);
+        await db.SaveChangesAsync();
+        return cr;
+    }
 }

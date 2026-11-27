@@ -1976,28 +1976,8 @@ paths:
                 value:
                   fechaLimite: '2026-12-15'
       responses:
-        '200':
+        '204':
           description: Requisito actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RequisitoChecklist'
-              examples:
-                cumplido:
-                  summary: Requisito marcado como cumplido
-                  value:
-                    checklistRequisitoId: 00000000-0000-4000-8000-000000000601
-                    requisitoId: 00000000-0000-4000-8000-000000000701
-                    descripcion: Solicitud
-                    tipoRequisito: Documento
-                    obligatorio: true
-                    orden: 1
-                    estado: Cumplido
-                    responsable:
-                      usuarioId: 00000000-0000-4000-8000-000000000001
-                      nombre: María López
-                    fechaLimite: '2026-12-15'
-                    fechaCumplimiento: '2026-11-23T15:30:00Z'
         '400':
           description: Datos inválidos. `errors` indica el mensaje junto al campo que corresponde.
           content:
