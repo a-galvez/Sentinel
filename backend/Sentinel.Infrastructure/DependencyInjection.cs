@@ -32,6 +32,7 @@ public static class DependencyInjection
         s.AddScoped<ICatalogoRepository, CatalogoRepository>();
         s.AddScoped<IDocumentoRepository, DocumentoRepository>();
         s.AddScoped<IChecklistRepository, ChecklistRepository>();
+        s.AddScoped<IChecklistRequisitoRepository, ChecklistRequisitoRepository>();
         s.AddScoped<ILicenciaRepository, LicenciaRepository>();
         s.AddScoped<IProductoRepository, ProductoRepository>();
 

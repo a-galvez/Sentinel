@@ -10,15 +10,15 @@ namespace Sentinel.API.Controllers.Checklists;
 [Route("api/[controller]")]
 public class ChecklistsController : ControllerBase
 {
-    private readonly IChecklistRepository _repository;
+    private readonly IChecklistRequisitoRepository _checklistRequisitos;
 
     private readonly IValidator<ActualizarChecklistRequisitoRequestDto> _updateValidator;
 
     public ChecklistsController(
-        IChecklistRepository repository,
+        IChecklistRequisitoRepository checklistRequisitos,
         IValidator<ActualizarChecklistRequisitoRequestDto> updateValidator)
     {
-        _repository = repository;
+        _checklistRequisitos = checklistRequisitos;
         _updateValidator = updateValidator;
     }
 
@@ -32,7 +32,7 @@ public class ChecklistsController : ControllerBase
             return BadRequest(validationResult.Errors);
         }
 
-        var actualizado = await _repository.UpdateAsync(id, request.Estado!.Value);
+        var actualizado = await _checklistRequisitos.UpdateAsync(id, request.Estado!.Value);
         if (actualizado is null)
         {
             return NotFound();
