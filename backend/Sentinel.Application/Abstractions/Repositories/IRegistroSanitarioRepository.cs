@@ -12,6 +12,9 @@ public interface IRegistroSanitarioRepository
         IReadOnlyCollection<Guid> productoIds,
         CancellationToken ct);
 
+    // Registros con vencimiento dentro del umbral de alerta (incluye vencidos), con su producto.
+    Task<IReadOnlyList<RegistroSanitario>> VencimientosAsync(DateOnly hoy, CancellationToken ct);
+
     Task<bool> ExisteNumeroAsync(
         Guid empresaId,
         string numero,

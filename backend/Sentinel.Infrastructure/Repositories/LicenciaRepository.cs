@@ -76,6 +76,22 @@ public sealed class LicenciaRepository(AppDbContext db) : ILicenciaRepository
     => db.Licencias
         .SingleOrDefaultAsync(l => l.EstablecimientoId == establecimientoId, ct);
 
+    public async Task<IReadOnlyList<LicenciaSanitaria>> VencimientosAsync(DateOnly hoy, CancellationToken ct)
+    {
+        var limite = hoy.AddDays(EstadoVencimientoCalculator.DiasUmbralPorVencer);
+
+        // El Any sobre Establecimientos hereda el filtro global: excluye otra empresa o baja.
+        return await db.Licencias
+            .AsNoTracking()
+            .Include(l => l.Establecimiento)
+            .Where(l => l.FechaVencimiento != null
+                        && l.FechaVencimiento <= limite
+                        && db.Establecimientos.Any(e => e.EstablecimientoId == l.EstablecimientoId))
+            .OrderBy(l => l.FechaVencimiento)
+            .ThenBy(l => l.LicenciaSanitariaId)
+            .ToListAsync(ct);
+    }
+
     public Task<int> CountAsync(EstadoVencimiento? estado, DateOnly hoy, CancellationToken ct)
     => Filtrar(estado, hoy).CountAsync(ct);
 
