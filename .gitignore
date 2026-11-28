@@ -114,3 +114,9 @@ web_modules/
 .eslintcache
 .stylelintcache
 .yarn-integrity
+
+# =========================
+# Agentes / Graphify
+# =========================
+AGENTS.md
+graphify-out/

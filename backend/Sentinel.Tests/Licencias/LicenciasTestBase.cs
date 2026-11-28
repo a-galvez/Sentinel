@@ -6,6 +6,7 @@ using Sentinel.Application.Features.LicenciasSanitarias.RegistrarEmision;
 using Sentinel.Application.Features.LicenciasSanitarias.Verificar;
 using Sentinel.Infrastructure.Persistence;
 using Sentinel.Infrastructure.Repositories;
+using Sentinel.Infrastructure.Services;
 using Sentinel.Tests.Establecimientos;
 
 namespace Sentinel.Tests.Licencias;
@@ -52,5 +53,12 @@ public abstract class LicenciasTestBase : EstablecimientosTestBase
                 new DocumentoRepository(db),
                 new UnitOfWork(db),
                 Clock,
-                new VerificarLicenciaValidator()));
+                new VerificarLicenciaValidator()),
+            new EstablecimientoRepository(db),
+            new LicenciaRepository(db),
+            new ChecklistRepository(db),
+            new DocumentoRepository(db),
+            new EvaluadorDependencias(db, Clock),
+            new UsuarioRepository(db),
+            Tenant);
 }
