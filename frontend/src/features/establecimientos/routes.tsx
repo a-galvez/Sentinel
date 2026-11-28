@@ -4,6 +4,6 @@ import { EstablecimientoDetallePage } from './pages/EstablecimientoDetallePage'
 import { EstablecimientosPage } from './pages/EstablecimientosPage'
 
 export const routes: AppRoute[] = [
-  { path: '/establecimientos', element: () => <EstablecimientosPage /> },
-  { path: '/establecimientos/:id', element: ({ id }) => <EstablecimientoDetallePage id={id} /> },
+  { path: '/establecimientos', element: () => <EstablecimientosPage />, protegida: true },
+  { path: '/establecimientos/:id', element: ({ id }) => <EstablecimientoDetallePage id={id} />, protegida: true },
 ]

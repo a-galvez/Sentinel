@@ -1,10 +1,3 @@
-# =============================================================================
-# Sentinel · stack completo (Postgres + API + frontend)
-# Uso:  ./dev.sh up      (o: docker compose up -d --build)
-# Nota: el archivo infra/docker-compose.yml sigue existiendo para levantar
-#       SOLO la base de datos al desarrollar la API con `dotnet run`.
-# =============================================================================
-
 name: sentinel
 
 services:
@@ -38,13 +31,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:8080
-      # Dentro de la red del compose, el host de la base es el servicio "db".
       ConnectionStrings__PostgresConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-HabitForgeDB};Username=${POSTGRES_USER:-admin};Password=${POSTGRES_PASSWORD:-SuperSecretPassword123!}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       JWT__Secret: ${JWT__Secret:-cambia-esto-por-una-clave-larga-y-secreta-de-al-menos-32-caracteres}
       JWT__Issuer: ${JWT__Issuer:-sentinel}
       JWT__Audience: ${JWT__Audience:-sentinel-web}
-      # En contenedor aplicamos migraciones al arrancar.
       MIGRATE_ON_START: "true"
     ports:
       - "${API_PORT:-5186}:8080"
@@ -53,6 +44,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        # Se incrusta EN BUILD. El navegador corre en el host, por eso
+        # apunta al puerto publicado de la API, no al 8080 interno.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5186/api/v1}
     container_name: sentinel-web
     restart: unless-stopped
     depends_on:
