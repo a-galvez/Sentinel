@@ -5,10 +5,13 @@ using Sentinel.Application.Abstractions;
 using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Application.Common;
 using Sentinel.Application.Common.Exceptions;
+using Sentinel.Application.Features.Checklists.DTOs;
+using Sentinel.Application.Features.Checklists.Mappers;
 using Sentinel.Application.Features.LicenciasSanitarias;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
 using Sentinel.Application.Features.LicenciasSanitarias.RegistrarEmision;
 using Sentinel.Application.Features.LicenciasSanitarias.Verificar;
+using Sentinel.Application.Features.TiposDocumento;
 using Sentinel.Domain.Calculos;
 using Sentinel.Domain.Constantes;
 using Sentinel.Domain.Entities;
@@ -24,6 +27,9 @@ public sealed class LicenciasController(
     ILicenciaRepository licencias,
     IChecklistRepository checklists,
     IDocumentoRepository documentos,
+    IUsuarioRepository usuarios,
+    IEvaluaDependencias dependencias,
+    ICurrentTenant tenant,
     IUnitOfWork unitOfWork,
     IClock clock,
     IValidator<ListarLicenciasRequest> listarValidator,
