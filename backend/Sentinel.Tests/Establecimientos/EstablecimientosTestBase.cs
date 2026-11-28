@@ -1,9 +1,7 @@
 using Sentinel.API.Controllers.Establecimientos;
 using Sentinel.Application.Abstractions;
 using Sentinel.Application.Features.Establecimientos.Crear;
-using Sentinel.Application.Features.Establecimientos.DarDeBaja;
 using Sentinel.Application.Features.Establecimientos.Listar;
-using Sentinel.Application.Features.Establecimientos.Obtener;
 using Sentinel.Domain.Constantes;
 using Sentinel.Domain.Entities;
 using Sentinel.Domain.Enums;
@@ -40,35 +38,17 @@ public abstract class EstablecimientosTestBase
 
     private EstablecimientosController Nuevo(AppDbContext db)
         => new(
-            new CrearEstablecimiento(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new CatalogoRepository(db),
-                new DocumentoRepository(db),
-                new MotorRequisitos(db),
-                Tenant,
-                new UnitOfWork(db),
-                Clock),
+            new EstablecimientoRepository(db),
+            new LicenciaRepository(db),
+            new ChecklistRepository(db),
+            new DocumentoRepository(db),
+            new CatalogoRepository(db),
+            new MotorRequisitos(db),
+            Tenant,
+            new UnitOfWork(db),
+            Clock,
             new CrearEstablecimientoValidator(),
-            new ListarEstablecimientos(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                new CatalogoRepository(db),
-                Clock),
-            new ListarEstablecimientosValidator(),
-            new ObtenerEstablecimiento(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                new CatalogoRepository(db),
-                Clock),
-            new DarDeBajaEstablecimiento(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new UnitOfWork(db)));
+            new ListarEstablecimientosValidator());
 
     protected async Task<Establecimiento> SembrarEstablecimientoAsync(
         AppDbContext db,

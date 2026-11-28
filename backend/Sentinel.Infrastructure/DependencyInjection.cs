@@ -33,6 +33,7 @@ public static class DependencyInjection
         s.AddScoped<IEmpresaRepository, EmpresaRepository>();
         s.AddScoped<IUsuarioRepository, UsuarioRepository>();
         s.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        s.AddScoped<IEstablecimientoRepository, EstablecimientoRepository>();
         s.AddScoped<ICatalogoRepository, CatalogoRepository>();
         s.AddScoped<IDocumentoRepository, DocumentoRepository>();
         s.AddScoped<IChecklistRepository, ChecklistRepository>();

@@ -5,15 +5,14 @@ using Sentinel.Application.Abstractions;
 using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Application.Common;
 using Sentinel.Application.Common.Exceptions;
-using Sentinel.Application.Features.Checklists.DTOs;
-using Sentinel.Application.Features.Checklists.Mappers;
 using Sentinel.Application.Features.LicenciasSanitarias;
-using Sentinel.Application.Features.LicenciasSanitarias.DarDeBaja;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
-using Sentinel.Application.Features.LicenciasSanitarias.Obtener;
 using Sentinel.Application.Features.LicenciasSanitarias.RegistrarEmision;
 using Sentinel.Application.Features.LicenciasSanitarias.Verificar;
-using Sentinel.Application.Features.TiposDocumento;
+using Sentinel.Domain.Calculos;
+using Sentinel.Domain.Constantes;
+using Sentinel.Domain.Entities;
+using Sentinel.Domain.Enums;
 
 namespace Sentinel.API.Controllers.Licencias;
 
@@ -21,21 +20,18 @@ namespace Sentinel.API.Controllers.Licencias;
 [Authorize]
 [Route("api/v1")]
 public sealed class LicenciasController(
-    ListarLicencias listar,
-    IValidator<ListarLicenciasRequest> listarValidator,
-    ObtenerLicencia obtener,
-    RegistrarEmisionLicencia registrarEmision,
-    IValidator<RegistrarEmisionLicenciaRequest> emisionValidator,
-    DarDeBajaLicencia darDeBaja,
-    VerificarLicencia verificar,
     IEstablecimientoRepository establecimientos,
     ILicenciaRepository licencias,
     IChecklistRepository checklists,
     IDocumentoRepository documentos,
-    IEvaluaDependencias dependencias,
-    IUsuarioRepository usuarios,
-    ICurrentTenant tenant) : ControllerBase
+    IUnitOfWork unitOfWork,
+    IClock clock,
+    IValidator<ListarLicenciasRequest> listarValidator,
+    IValidator<RegistrarEmisionLicenciaRequest> emisionValidator,
+    IValidator<VerificarLicenciaRequest> verificarValidator) : ControllerBase
 {
+    private const string MensajeNoEncontrado = "El establecimiento no existe o no tiene licencia sanitaria.";
+
     [HttpGet("licencias")]
     [ProducesResponseType(typeof(PaginaDto<LicenciaListadoDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -44,7 +40,45 @@ public sealed class LicenciasController(
         [FromQuery] ListarLicenciasRequest request, CancellationToken ct)
     {
         await listarValidator.ValidateAndThrowAsync(request, ct);
-        return Ok(await listar.ManejarAsync(request, ct));
+
+        var hoy = clock.HoyHonduras;
+
+        // El validator ya garantizó que el texto es un nombre válido del enum.
+        EstadoVencimiento? estado = request.Estado is null
+            ? null
+            : Enum.Parse<EstadoVencimiento>(request.Estado);
+
+        var total = await licencias.CountAsync(estado, hoy, ct);
+        var lista = (await licencias.GetPagedAsync(estado, hoy, request.Pagina, request.TamanoPagina, ct))
+            .ToList();
+
+        // Solo lo que necesita la página, sin consultas N+1.
+        var establecimientosPorId = (await establecimientos.GetByIdsAsync(
+                lista.Select(l => l.EstablecimientoId).Distinct().ToList(), ct))
+            .ToDictionary(e => e.EstablecimientoId);
+
+        var tiposDocumento = (await documentos.ObtenerTiposDocumentoAsync(
+                lista.Select(l => l.TipoDocumentoId!.Value).Distinct().ToList(), ct))
+            .ToDictionary(t => t.TipoDocumentoId);
+
+        var conChecklist = await checklists.LicenciaIdsConChecklistAsync(
+            lista.Select(l => l.LicenciaSanitariaId).ToList(), ct);
+
+        var items = lista
+            .Select(l => l.ToListadoDto(
+                establecimientosPorId[l.EstablecimientoId],
+                tiposDocumento[l.TipoDocumentoId!.Value],
+                conChecklist.Contains(l.LicenciaSanitariaId),
+                hoy))
+            .ToList();
+
+        return Ok(new PaginaDto<LicenciaListadoDto>
+        {
+            Pagina = request.Pagina,
+            TamanoPagina = request.TamanoPagina,
+            Total = total,
+            Items = items
+        });
     }
 
     [HttpGet("establecimientos/{establecimientoId:guid}/licencia")]
@@ -53,7 +87,18 @@ public sealed class LicenciasController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LicenciaSanitariaDto>> Obtener(
         Guid establecimientoId, CancellationToken ct)
-        => Ok(await obtener.ManejarAsync(establecimientoId, ct));
+    {
+        await ExigirEstablecimientoAsync(establecimientoId, ct);
+
+        var licencia = await licencias.ObtenerPorEstablecimientoAsync(establecimientoId, ct);
+        if (licencia?.TipoDocumentoId is not { } tipoDocumentoId)
+            throw new NotFoundException(MensajeNoEncontrado);
+
+        var tipoDocumento = await ObtenerTipoDocumentoAsync(tipoDocumentoId, ct);
+        var tieneChecklist = await checklists.ExisteParaLicenciaAsync(licencia.LicenciaSanitariaId, ct);
+
+        return Ok(licencia.ToDto(tipoDocumento, tieneChecklist, clock.HoyHonduras));
+    }
 
     [HttpGet("establecimientos/{establecimientoId:guid}/licencia/checklist")]
     [ProducesResponseType(typeof(ChecklistDto), StatusCodes.Status200OK)]
@@ -115,7 +160,28 @@ public sealed class LicenciasController(
         CancellationToken ct)
     {
         await emisionValidator.ValidateAndThrowAsync(request, ct);
-        return Ok(await registrarEmision.ManejarAsync(establecimientoId, request, ct));
+        await ExigirEstablecimientoAsync(establecimientoId, ct);
+
+        var licencia = await licencias.ObtenerPorEstablecimientoParaModificarAsync(establecimientoId, ct);
+        if (licencia?.TipoDocumentoId is not { } tipoDocumentoId)
+            throw new NotFoundException(MensajeNoEncontrado);
+
+        var tipoDocumento = await ObtenerTipoDocumentoAsync(tipoDocumentoId, ct);
+
+        // Aplica desde NoVerificado o EnTramite, y también sirve para corregir datos.
+        var fechaEmision = request.FechaEmision!.Value;
+        var fechaVencimiento = fechaEmision.AddMonths(tipoDocumento.VigenciaMeses);
+
+        licencia.NumeroLicencia = request.Numero.Trim();
+        licencia.FechaEmision = fechaEmision;
+        licencia.FechaVencimiento = fechaVencimiento;
+        licencia.Estado = EstadoVencimientoCalculator.Calcular(fechaVencimiento, clock.HoyHonduras);
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        var tieneChecklist = await checklists.ExisteParaLicenciaAsync(licencia.LicenciaSanitariaId, ct);
+
+        return Ok(licencia.ToDto(tipoDocumento, tieneChecklist, clock.HoyHonduras));
     }
 
     [HttpDelete("establecimientos/{establecimientoId:guid}/licencia")]
@@ -124,7 +190,17 @@ public sealed class LicenciasController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DarDeBaja(Guid establecimientoId, CancellationToken ct)
     {
-        await darDeBaja.ManejarAsync(establecimientoId, ct);
+        await ExigirEstablecimientoAsync(establecimientoId, ct);
+
+        var licencia = await licencias.ObtenerPorEstablecimientoParaModificarAsync(establecimientoId, ct);
+        if (licencia?.TipoDocumentoId is null)
+            throw new NotFoundException(MensajeNoEncontrado);
+
+        // Solo la licencia: el establecimiento no se da de baja.
+        licencia.DadoDeBaja = true;
+
+        await unitOfWork.SaveChangesAsync(ct);
+
         return NoContent();
     }
 
@@ -138,5 +214,74 @@ public sealed class LicenciasController(
         Guid establecimientoId,
         [FromBody] VerificarLicenciaRequest request,
         CancellationToken ct)
-        => Ok(await verificar.ManejarAsync(establecimientoId, request, ct));
+    {
+        await ExigirEstablecimientoAsync(establecimientoId, ct);
+
+        var licencia = await licencias.ObtenerPorEstablecimientoParaModificarAsync(establecimientoId, ct);
+        if (licencia?.TipoDocumentoId is not { } tipoDocumentoId)
+            throw new NotFoundException(MensajeNoEncontrado);
+
+        if (licencia.Estado != EstadoVencimiento.NoVerificado || licencia.FechaVencimiento is not null)
+            throw new ConflictException(message: "La licencia ya fue verificada.");
+
+        // Orden del contrato: 404 → 409 → 400.
+        await verificarValidator.ValidateAndThrowAsync(request, ct);
+
+        var tipoDocumento = await ObtenerTipoDocumentoAsync(tipoDocumentoId, ct);
+        var hoy = clock.HoyHonduras;
+
+        if (request.TieneDocumento == true)
+        {
+            var fechaEmision = request.FechaEmision!.Value;
+            var fechaVencimiento = fechaEmision.AddMonths(tipoDocumento.VigenciaMeses);
+
+            licencia.NumeroLicencia = request.Numero!.Trim();
+            licencia.FechaEmision = fechaEmision;
+            licencia.FechaVencimiento = fechaVencimiento;
+            licencia.Estado = EstadoVencimientoCalculator.Calcular(fechaVencimiento, hoy);
+        }
+        else
+        {
+            licencia.Estado = EstadoVencimiento.EnTramite;
+
+            if (!await checklists.ExisteParaLicenciaAsync(licencia.LicenciaSanitariaId, ct))
+            {
+                const int tramite = CatalogoIds.TiposTramite.AltaEstablecimiento;
+                var requisitos = await documentos.RequisitosDeDocumentoAsync(tipoDocumentoId, tramite, ct);
+                var ordenes = await documentos.OrdenesDeDocumentoAsync(tipoDocumentoId, tramite, ct);
+
+                foreach (var requisitoId in requisitos)
+                {
+                    checklists.Agregar(new ChecklistRequisito
+                    {
+                        ChecklistRequisitoId = Guid.NewGuid(),
+                        EmpresaId = licencia.EmpresaId,
+                        RequisitoId = requisitoId,
+                        TipoTramiteId = tramite,
+                        LicenciaSanitariaId = licencia.LicenciaSanitariaId,
+                        Estado = EstadoRequisito.Pendiente,
+                        Orden = ordenes.GetValueOrDefault(requisitoId)
+                    });
+                }
+            }
+        }
+
+        await unitOfWork.SaveChangesAsync(ct); // licencia + checklist
+
+        var tieneChecklist = await checklists.ExisteParaLicenciaAsync(licencia.LicenciaSanitariaId, ct);
+
+        return Ok(licencia.ToDto(tipoDocumento, tieneChecklist, hoy));
+    }
+
+    // El filtro global excluye otra empresa y lo dado de baja → 404.
+    private async Task ExigirEstablecimientoAsync(Guid establecimientoId, CancellationToken ct)
+    {
+        if (await establecimientos.ObtenerAsync(establecimientoId, ct) is null)
+            throw new NotFoundException(MensajeNoEncontrado);
+    }
+
+    private async Task<TipoDocumento> ObtenerTipoDocumentoAsync(int tipoDocumentoId, CancellationToken ct)
+        => await documentos.ObtenerTipoDocumentoAsync(tipoDocumentoId, ct)
+            ?? throw new InvalidOperationException(
+                $"La licencia apunta a un tipo de documento inexistente ({tipoDocumentoId}).");
 }

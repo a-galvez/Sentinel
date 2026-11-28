@@ -1,7 +1,5 @@
 using Sentinel.API.Controllers.Licencias;
-using Sentinel.Application.Features.LicenciasSanitarias.DarDeBaja;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
-using Sentinel.Application.Features.LicenciasSanitarias.Obtener;
 using Sentinel.Application.Features.LicenciasSanitarias.RegistrarEmision;
 using Sentinel.Application.Features.LicenciasSanitarias.Verificar;
 using Sentinel.Infrastructure.Persistence;
@@ -21,44 +19,13 @@ public abstract class LicenciasTestBase : EstablecimientosTestBase
 
     private LicenciasController Nuevo(AppDbContext db)
         => new(
-            new ListarLicencias(
-                new LicenciaRepository(db),
-                new EstablecimientoRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                Clock),
-            new ListarLicenciasValidator(),
-            new ObtenerLicencia(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                Clock),
-            new RegistrarEmisionLicencia(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                new UnitOfWork(db),
-                Clock),
-            new RegistrarEmisionLicenciaValidator(),
-            new DarDeBajaLicencia(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new UnitOfWork(db)),
-            new VerificarLicencia(
-                new EstablecimientoRepository(db),
-                new LicenciaRepository(db),
-                new ChecklistRepository(db),
-                new DocumentoRepository(db),
-                new UnitOfWork(db),
-                Clock,
-                new VerificarLicenciaValidator()),
             new EstablecimientoRepository(db),
             new LicenciaRepository(db),
             new ChecklistRepository(db),
             new DocumentoRepository(db),
-            new EvaluadorDependencias(db, Clock),
-            new UsuarioRepository(db),
-            Tenant);
+            new UnitOfWork(db),
+            Clock,
+            new ListarLicenciasValidator(),
+            new RegistrarEmisionLicenciaValidator(),
+            new VerificarLicenciaValidator());
 }
