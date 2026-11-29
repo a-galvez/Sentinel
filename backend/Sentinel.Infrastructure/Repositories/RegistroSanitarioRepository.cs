@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Application.Abstractions.Repositories;
+using Sentinel.Domain.Calculos;
 using Sentinel.Domain.Entities;
 using Sentinel.Infrastructure.Persistence;
 
@@ -29,6 +30,22 @@ public sealed class RegistroSanitarioRepository(AppDbContext db) : IRegistroSani
                            && r.NumeroRegistro == numero
                            && (excluirRegistroSanitarioId == null
                                || r.RegistroSanitarioId != excluirRegistroSanitarioId), ct);
+
+    public async Task<IReadOnlyList<RegistroSanitario>> VencimientosAsync(DateOnly hoy, CancellationToken ct)
+    {
+        var limite = hoy.AddDays(EstadoVencimientoCalculator.DiasUmbralPorVencer);
+
+        // El Any sobre Productos hereda el filtro global: excluye producto de otra empresa o dado de baja.
+        return await db.RegistrosSanitarios
+            .AsNoTracking()
+            .Include(r => r.Producto)
+            .Where(r => r.FechaVencimiento != null
+                        && r.FechaVencimiento <= limite
+                        && db.Productos.Any(p => p.ProductoId == r.ProductoId))
+            .OrderBy(r => r.FechaVencimiento)
+            .ThenBy(r => r.RegistroSanitarioId)
+            .ToListAsync(ct);
+    }
 
     public void Agregar(RegistroSanitario registro)
         => db.RegistrosSanitarios.Add(registro);
