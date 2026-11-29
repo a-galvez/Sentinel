@@ -2065,7 +2065,7 @@ paths:
       operationId: listarAlertas
       summary: Alertas de vencimiento agrupadas (H8)
       description: |
-        Grupos: `vencidos`, `hasta30Dias` (incluye hoy), `de31a60Dias` y `de61a90Dias`.
+        Grupos: `vencidos`, `hasta30Dias` (incluye hoy), `de31A60Dias` y `de61A90Dias`.
         Cada elemento aparece en un solo grupo, ordenado por vencimiento (más cercano primero).
         `NoVerificado`, `EnTramite` y lo dado de baja no generan alertas.
       responses:
@@ -2097,8 +2097,8 @@ paths:
                       fechaVencimiento: '2026-12-10'
                       diasParaVencer: 17
                       estado: PorVencer
-                    de31a60Dias: []
-                    de61a90Dias:
+                    de31A60Dias: []
+                    de61A90Dias:
                     - tipo: Producto
                       productoId: 00000000-0000-4000-8000-000000000205
                       nombre: Loratadina 10 mg
@@ -2113,8 +2113,8 @@ paths:
                     total: 0
                     vencidos: []
                     hasta30Dias: []
-                    de31a60Dias: []
-                    de61a90Dias: []
+                    de31A60Dias: []
+                    de61A90Dias: []
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2817,7 +2817,7 @@ components:
 
     AlertasResponse:
       type: object
-      required: [fechaReferencia, total, vencidos, hasta30Dias, de31a60Dias, de61a90Dias]
+      required: [fechaReferencia, total, vencidos, hasta30Dias, de31A60Dias, de61A90Dias]
       properties:
         fechaReferencia:
           type: string
@@ -2830,10 +2830,10 @@ components:
         hasta30Dias:
           type: array
           items: { $ref: '#/components/schemas/Alerta' }
-        de31a60Dias:
+        de31A60Dias:
           type: array
           items: { $ref: '#/components/schemas/Alerta' }
-        de61a90Dias:
+        de61A90Dias:
           type: array
           items: { $ref: '#/components/schemas/Alerta' }
 
