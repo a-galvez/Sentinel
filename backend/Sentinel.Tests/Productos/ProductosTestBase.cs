@@ -7,6 +7,7 @@ using Sentinel.Domain.Enums;
 using Sentinel.Infrastructure.Persistence;
 using Sentinel.Infrastructure.Repositories;
 using Sentinel.Infrastructure.Seeding;
+using Sentinel.Infrastructure.Services;
 using Sentinel.Tests.Builders;
 using Sentinel.Tests.Helpers;
 using Sentinel.Tests.Requisitos;
@@ -53,6 +54,8 @@ public abstract class ProductosTestBase
             new RegistroSanitarioRepository(db),
             new DocumentoRepository(db),
             new ChecklistRepository(db),
+            new EvaluadorDependencias(db, new RelojFijo(Hoy)),
+            new UsuarioRepository(db),
             new FakeTenant(EmpresaId, UsuarioId),
             new RelojFijo(Hoy),
             new UnitOfWork(db),

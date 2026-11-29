@@ -10,3 +10,4 @@ Dockerfile.*
 **/.env.*
 !**/.env.example
 **/Properties/launchSettings.json
+AGENTS.md
