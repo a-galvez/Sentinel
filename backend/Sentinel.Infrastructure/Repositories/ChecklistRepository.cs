@@ -17,17 +17,17 @@ public sealed class ChecklistRepository(AppDbContext db) : IChecklistRepository
     public async Task<List<FilaConRequisito>> FilasDeProductoAsync(Guid productoId, CancellationToken ct)
         => await db.ChecklistRequisitos
             .Where(c => c.ProductoId == productoId)
+            .OrderBy(c => c.TipoTramiteId)
+            .ThenBy(c => c.RequisitoId)
             .Join(db.Requisitos, c => c.RequisitoId, r => r.RequisitoId, (c, r) => new FilaConRequisito(c, r))
-            .OrderBy(x => x.Fila.TipoTramiteId)
-            .ThenBy(x => x.Fila.RequisitoId)
             .ToListAsync(ct);
 
     public async Task<List<FilaConRequisito>> FilasDeLicenciaAsync(Guid licenciaId, CancellationToken ct)
         => await db.ChecklistRequisitos
             .Where(c => c.LicenciaSanitariaId == licenciaId)
+            .OrderBy(c => c.TipoTramiteId)
+            .ThenBy(c => c.RequisitoId)
             .Join(db.Requisitos, c => c.RequisitoId, r => r.RequisitoId, (c, r) => new FilaConRequisito(c, r))
-            .OrderBy(x => x.Fila.TipoTramiteId)
-            .ThenBy(x => x.Fila.RequisitoId)
             .ToListAsync(ct);
 
     public Task<bool> ExisteParaProductoAsync(Guid productoId, CancellationToken ct)

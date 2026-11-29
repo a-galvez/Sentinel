@@ -5,8 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 using Sentinel.API.Controllers.Productos;
 using Sentinel.Application.Abstractions;
 using Sentinel.Application.Abstractions.Repositories;
+using Sentinel.Application.Features.Checklists.DTOs;
+using Sentinel.Application.Features.Checklists.Mappers;
 using Sentinel.Application.Features.Productos.DTOs;
 using Sentinel.Application.Features.Productos.Mappers;
+using Sentinel.Application.Features.TiposDocumento;
 using Sentinel.Domain.Calculos;
 using Sentinel.Domain.Constantes;
 using Sentinel.Domain.Entities;
@@ -24,6 +27,8 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
     private readonly IRegistroSanitarioRepository _registros;
     private readonly IDocumentoRepository _documentos;
     private readonly IChecklistRepository _checklists;
+    private readonly IEvaluaDependencias _dependencias;
+    private readonly IUsuarioRepository _usuarios;
     private readonly ICurrentTenant _tenant;
     private readonly IClock _clock;
     private readonly IUnitOfWork _unitOfWork;
@@ -35,6 +40,8 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
         IRegistroSanitarioRepository registros,
         IDocumentoRepository documentos,
         IChecklistRepository checklists,
+        IEvaluaDependencias dependencias,
+        IUsuarioRepository usuarios,
         ICurrentTenant tenant,
         IClock clock,
         IUnitOfWork unitOfWork,
@@ -45,6 +52,8 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
         _registros = registros;
         _documentos = documentos;
         _checklists = checklists;
+        _dependencias = dependencias;
+        _usuarios = usuarios;
         _tenant = tenant;
         _clock = clock;
         _unitOfWork = unitOfWork;
@@ -78,6 +87,68 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
             _documentos,
             _clock,
             ct);
+
+        return Ok(dto);
+    }
+
+    [HttpGet("checklist")]
+    public async Task<IActionResult> ObtenerChecklist(
+        Guid productoId,
+        CancellationToken ct)
+    {
+        var producto = await _productos.ObtenerAsync(productoId, ct);
+        if (producto is null)
+            return Problema(404, "No encontrado", "Producto no encontrado.");
+
+        var registro = await _registros.ObtenerPorProductoAsync(productoId, ct);
+        if (registro?.TipoDocumentoId is not { } tipoDocumentoId)
+        {
+            return Problema(
+                404,
+                "No encontrado",
+                "El producto no existe o no tiene registro sanitario.");
+        }
+
+        var filas = await _checklists.FilasDeProductoAsync(productoId, ct);
+        if (filas.Count == 0)
+        {
+            return Problema(
+                404,
+                "No encontrado",
+                "El registro sanitario del producto no tiene checklist.");
+        }
+
+        var tipoDocumento = await _documentos.ObtenerTipoDocumentoAsync(tipoDocumentoId, ct)
+            ?? throw new InvalidOperationException(
+                $"El registro apunta a un tipo de documento inexistente ({tipoDocumentoId}).");
+
+        var faltantes = await ChecklistMapper.FaltantesAsync(
+            await _dependencias.SinCumplirAsync(tipoDocumentoId, _tenant.EmpresaId, ct),
+            _documentos,
+            ct);
+
+        var responsables = await _usuarios.NombresPorIdsAsync(
+            filas
+                .Where(f => f.Fila.ResponsableUsuarioId is not null)
+                .Select(f => f.Fila.ResponsableUsuarioId!.Value)
+                .Distinct(),
+            ct);
+
+        var requisitos = ChecklistMapper.Requisitos(filas, responsables);
+
+        var dto = new ChecklistDto
+        {
+            Origen = "Registro",
+            OrigenId = registro.RegistroSanitarioId,
+            TipoDocumento = tipoDocumento.ToResumenDto(),
+            Avance = ChecklistMapper.Avance(filas),
+            Bloqueo = new BloqueoDto
+            {
+                Bloqueado = faltantes.Count > 0,
+                Faltantes = faltantes
+            },
+            Requisitos = requisitos
+        };
 
         return Ok(dto);
     }

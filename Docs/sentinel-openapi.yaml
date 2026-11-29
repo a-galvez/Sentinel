@@ -1976,7 +1976,7 @@ paths:
                 value:
                   fechaLimite: '2026-12-15'
       responses:
-        '200':
+        '204':
           description: Requisito actualizado.
           content:
             application/json:
