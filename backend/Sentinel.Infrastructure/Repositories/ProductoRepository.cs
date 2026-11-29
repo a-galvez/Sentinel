@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Application.Abstractions.Repositories;
+using Sentinel.Domain.Calculos;
 using Sentinel.Domain.Entities;
 using Sentinel.Domain.Enums;
 using Sentinel.Infrastructure.Persistence;
@@ -97,6 +98,36 @@ public class ProductoRepository(AppDbContext db) : IProductoRepository
             .ToListAsync(ct);
 
         return (items, total);
+    }
+
+    public async Task<Dictionary<EstadoVencimiento, int>> ContarPorEstadoAsync(
+        DateOnly hoy, CancellationToken ct)
+    {
+        // Solo registros de productos activos: el filtro global excluye otra empresa
+        // y lo dado de baja (producto y registro).
+        var filas = await db.RegistrosSanitarios
+            .Where(r => db.Productos.Any(p => p.ProductoId == r.ProductoId))
+            .Select(r => new { r.Estado, r.FechaVencimiento })
+            .ToListAsync(ct);
+
+        var totales = new Dictionary<EstadoVencimiento, int>();
+
+        foreach (var fila in filas)
+        {
+            // Mismas condiciones que ListarAsync: NoVerificado y EnTramite salen del
+            // estado guardado; los demás se calculan desde la fecha de vencimiento.
+            EstadoVencimiento? estado =
+                fila.Estado is EstadoVencimiento.NoVerificado or EstadoVencimiento.EnTramite
+                    ? fila.Estado
+                    : fila.FechaVencimiento is { } fecha
+                        ? EstadoVencimientoCalculator.Calcular(fecha, hoy)
+                        : null;
+
+            if (estado is { } valor)
+                totales[valor] = totales.GetValueOrDefault(valor) + 1;
+        }
+
+        return totales;
     }
 
     public async Task<HashSet<Guid>> ProductosConChecklistAsync(

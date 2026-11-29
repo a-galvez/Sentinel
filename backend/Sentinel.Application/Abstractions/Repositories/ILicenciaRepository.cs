@@ -23,4 +23,5 @@ public interface ILicenciaRepository
     //solo licencias con documento asignado y cuyo establecimiento sigue activo
     Task<int> CountAsync(EstadoVencimiento? estado, DateOnly hoy, CancellationToken ct);
     Task<IEnumerable<LicenciaSanitaria>> GetPagedAsync(EstadoVencimiento? estado, DateOnly hoy, int pagina, int tamanoPagina, CancellationToken ct);
+    Task<Dictionary<EstadoVencimiento, int>> ContarPorEstadoAsync(DateOnly hoy, CancellationToken ct);
 }

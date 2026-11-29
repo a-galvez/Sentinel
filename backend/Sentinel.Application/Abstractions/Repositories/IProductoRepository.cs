@@ -19,6 +19,10 @@ public interface IProductoRepository
         int take,
         CancellationToken ct);
 
+    Task<Dictionary<EstadoVencimiento, int>> ContarPorEstadoAsync(
+        DateOnly hoy,
+        CancellationToken ct);
+
     Task<HashSet<Guid>> ProductosConChecklistAsync(
         IReadOnlyCollection<Guid> productoIds,
         CancellationToken ct);
