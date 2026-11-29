@@ -6,3 +6,5 @@ dist
 *.md
 .gitignore
 docker-compose.yml
+AGENTS.md
+graphify-out

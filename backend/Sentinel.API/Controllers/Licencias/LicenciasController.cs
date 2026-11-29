@@ -5,10 +5,13 @@ using Sentinel.Application.Abstractions;
 using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Application.Common;
 using Sentinel.Application.Common.Exceptions;
+using Sentinel.Application.Features.Checklists.DTOs;
+using Sentinel.Application.Features.Checklists.Mappers;
 using Sentinel.Application.Features.LicenciasSanitarias;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
 using Sentinel.Application.Features.LicenciasSanitarias.RegistrarEmision;
 using Sentinel.Application.Features.LicenciasSanitarias.Verificar;
+using Sentinel.Application.Features.TiposDocumento;
 using Sentinel.Domain.Calculos;
 using Sentinel.Domain.Constantes;
 using Sentinel.Domain.Entities;
@@ -24,6 +27,9 @@ public sealed class LicenciasController(
     ILicenciaRepository licencias,
     IChecklistRepository checklists,
     IDocumentoRepository documentos,
+    IUsuarioRepository usuarios,
+    IEvaluaDependencias dependencias,
+    ICurrentTenant tenant,
     IUnitOfWork unitOfWork,
     IClock clock,
     IValidator<ListarLicenciasRequest> listarValidator,
@@ -98,6 +104,55 @@ public sealed class LicenciasController(
         var tieneChecklist = await checklists.ExisteParaLicenciaAsync(licencia.LicenciaSanitariaId, ct);
 
         return Ok(licencia.ToDto(tipoDocumento, tieneChecklist, clock.HoyHonduras));
+    }
+
+    [HttpGet("establecimientos/{establecimientoId:guid}/licencia/checklist")]
+    [ProducesResponseType(typeof(ChecklistDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ChecklistDto>> ObtenerChecklist(
+        Guid establecimientoId, CancellationToken ct)
+    {
+        _ = await establecimientos.ObtenerAsync(establecimientoId, ct)
+            ?? throw new NotFoundException("Establecimiento no encontrado.");
+
+        var licencia = await licencias.ObtenerPorEstablecimientoAsync(establecimientoId, ct);
+        if (licencia?.TipoDocumentoId is not { } tipoDocumentoId)
+            throw new NotFoundException("El establecimiento no existe o no tiene licencia sanitaria.");
+
+        var filas = await checklists.FilasDeLicenciaAsync(licencia.LicenciaSanitariaId, ct);
+        if (filas.Count == 0)
+            throw new NotFoundException("La licencia sanitaria del establecimiento no tiene checklist.");
+
+        var tipoDocumento = await documentos.ObtenerTipoDocumentoAsync(tipoDocumentoId, ct)
+            ?? throw new InvalidOperationException(
+                $"La licencia apunta a un tipo de documento inexistente ({tipoDocumentoId}).");
+
+        var responsables = await usuarios.NombresPorIdsAsync(
+            filas
+                .Where(f => f.Fila.ResponsableUsuarioId is not null)
+                .Select(f => f.Fila.ResponsableUsuarioId!.Value)
+                .Distinct(),
+            ct);
+
+        var faltantes = await ChecklistMapper.FaltantesAsync(
+            await dependencias.SinCumplirAsync(tipoDocumentoId, tenant.EmpresaId, ct),
+            documentos,
+            ct);
+
+        return Ok(new ChecklistDto
+        {
+            Origen = "Licencia",
+            OrigenId = licencia.LicenciaSanitariaId,
+            TipoDocumento = tipoDocumento.ToResumenDto(),
+            Avance = ChecklistMapper.Avance(filas),
+            Bloqueo = new BloqueoDto
+            {
+                Bloqueado = faltantes.Count > 0,
+                Faltantes = faltantes
+            },
+            Requisitos = ChecklistMapper.Requisitos(filas, responsables)
+        });
     }
 
     [HttpPatch("establecimientos/{establecimientoId:guid}/licencia")]
