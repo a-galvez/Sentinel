@@ -89,6 +89,32 @@ public sealed class LicenciaRepository(AppDbContext db) : ILicenciaRepository
             .Take(tamanoPagina)
             .ToListAsync(ct);
 
+    public async Task<Dictionary<EstadoVencimiento, int>> ContarPorEstadoAsync(
+        DateOnly hoy, CancellationToken ct)
+    {
+        var filas = await Filtrar(null, hoy)
+            .Select(l => new { l.Estado, l.FechaVencimiento })
+            .ToListAsync(ct);
+
+        var totales = new Dictionary<EstadoVencimiento, int>();
+
+        foreach (var fila in filas)
+        {
+            // Mismas condiciones que Filtrar/ToDto: con fecha manda el vencimiento;
+            // sin fecha solo cuentan NoVerificado y EnTramite.
+            EstadoVencimiento? estado = fila.FechaVencimiento is { } fecha
+                ? EstadoVencimientoCalculator.Calcular(fecha, hoy)
+                : fila.Estado is EstadoVencimiento.NoVerificado or EstadoVencimiento.EnTramite
+                    ? fila.Estado
+                    : null;
+
+            if (estado is { } valor)
+                totales[valor] = totales.GetValueOrDefault(valor) + 1;
+        }
+
+        return totales;
+    }
+
     //los rangos de fecha replican EstadoVencimientoCalculator.Calcular, para que el filtro y el estado que se muestra nunca se contradigan.
     private IQueryable<LicenciaSanitaria> Filtrar(EstadoVencimiento? estado, DateOnly hoy)
     {
