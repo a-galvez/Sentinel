@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alertasResponseSchema, dashboardResumenSchema } from './schemas'
+import { alertasResponseSchema, dashboardResumenSchema, expedienteSchema } from './schemas'
 
 const resumen = {
   fechaReferencia: '2026-11-23',
@@ -73,5 +73,105 @@ describe('alertasResponseSchema', () => {
     }
 
     expect(alertasResponseSchema.safeParse(malo).success).toBe(false)
+  })
+})
+
+const tipoDocumento = {
+  tipoDocumentoId: 1,
+  codigo: 'REG-MED',
+  nombre: 'Registro sanitario de medicamento',
+  autoridadEmisora: 'ARSA',
+  baseLegal: '(por verificar)',
+  vigenciaMeses: 60,
+}
+
+const requisito = {
+  checklistRequisitoId: '00000000-0000-4000-8000-000000000601',
+  requisitoId: 1,
+  descripcion: 'Solicitud',
+  tipoRequisito: 'Documento',
+  obligatorio: true,
+  orden: 1,
+  estado: 'Cumplido',
+  responsable: {
+    usuarioId: '00000000-0000-4000-8000-000000000001',
+    nombre: 'María López',
+  },
+  fechaLimite: null,
+  fechaCumplimiento: '2026-11-23T15:30:00Z',
+}
+
+const expediente = {
+  generadoEn: '2026-11-23T15:30:00Z',
+  empresa: { nombre: 'Distribuidora FarmaCentro S.A.' },
+  producto: {
+    productoId: '00000000-0000-4000-8000-000000000201',
+    nombre: 'Paracetamol 500 mg',
+    categoria: { id: 1, nombre: 'Medicamento' },
+  },
+  registro: {
+    registroId: '00000000-0000-4000-8000-000000000401',
+    productoId: '00000000-0000-4000-8000-000000000201',
+    tipoDocumento,
+    estado: 'EnTramite',
+    numero: null,
+    fechaEmision: null,
+    fechaVencimiento: null,
+    diasParaVencer: null,
+    requiereVerificacion: false,
+    tieneChecklist: true,
+  },
+  checklist: {
+    origen: 'Registro',
+    origenId: '00000000-0000-4000-8000-000000000401',
+    tipoDocumento,
+    avance: { cumplidos: 1, total: 6, porcentaje: 16.7 },
+    bloqueo: { bloqueado: true, faltantes: [tipoDocumento] },
+    requisitos: [requisito],
+  },
+}
+
+describe('expedienteSchema', () => {
+  it('acepta el ejemplo del OpenAPI', () => {
+    expect(expedienteSchema.safeParse(expediente).success).toBe(true)
+  })
+
+  it('acepta registro y checklist nulos u omitidos', () => {
+    expect(
+      expedienteSchema.safeParse({ ...expediente, registro: null, checklist: null }).success,
+    ).toBe(true)
+
+    const sin = { ...expediente } as Record<string, unknown>
+    delete sin.registro
+    delete sin.checklist
+
+    expect(expedienteSchema.safeParse(sin).success).toBe(true)
+  })
+
+  it('rechaza un requisito sin obligatorio', () => {
+    const malo = {
+      ...expediente,
+      checklist: {
+        ...expediente.checklist,
+        requisitos: [{ ...requisito, obligatorio: undefined }],
+      },
+    }
+
+    expect(expedienteSchema.safeParse(malo).success).toBe(false)
+  })
+
+  it('rechaza un registro sin tipo de documento', () => {
+    const malo = {
+      ...expediente,
+      registro: { ...expediente.registro, tipoDocumento: null },
+    }
+
+    expect(expedienteSchema.safeParse(malo).success).toBe(false)
+  })
+
+  it('rechaza generadoEn que no es fecha y hora ISO', () => {
+    const malo = { ...expediente, generadoEn: '2026-11-23' }
+
+    expect(expedienteSchema.safeParse(malo).success).toBe(false)
   })
 })

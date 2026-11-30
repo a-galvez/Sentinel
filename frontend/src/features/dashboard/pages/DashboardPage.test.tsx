@@ -1,17 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@/shared/api/http'
 import type { AlertasResponse, DashboardResumen } from '../schemas'
 import { DashboardPage } from './DashboardPage'
-
-const { useFetchMock } = vi.hoisted(() => ({ useFetchMock: vi.fn() }))
-
-vi.mock('@/shared/api/useFetch', () => ({ useFetch: useFetchMock }))
-
-vi.mock('../mock', () => ({
-  USAR_DATOS_MOCK: false,
-  dashboardResumenMock: null,
-  alertasMock: null,
-}))
 
 const resumen: DashboardResumen = {
   fechaReferencia: '2026-11-23',
@@ -57,54 +48,45 @@ const alertasVacias: AlertasResponse = {
   de61A90Dias: [],
 }
 
-function cargando() {
-  return { data: null, loading: true, error: null, reload: vi.fn() }
+// Responde según la URL, igual que haría el backend.
+function simularApi(resumenResp: DashboardResumen, alertasResp: AlertasResponse) {
+  vi.spyOn(api, 'request').mockImplementation(async (config) => {
+    const data = config.url === '/dashboard/resumen' ? resumenResp : alertasResp
+    return { data, status: 200 } as never
+  })
 }
 
-function ok<T>(data: T) {
-  return { data, loading: false, error: null, reload: vi.fn() }
-}
-
-function mockear(resumenResp: unknown, alertasResp: unknown) {
-  useFetchMock.mockImplementation((url: string | null) =>
-    url === '/dashboard/resumen' ? resumenResp : alertasResp,
-  )
-}
-
-beforeEach(() => useFetchMock.mockReset())
+afterEach(() => vi.restoreAllMocks())
 
 describe('DashboardPage', () => {
   it('muestra un cargador por cada sección mientras carga', () => {
-    useFetchMock.mockReturnValue(cargando())
+    // Promesa que nunca se resuelve: se queda en "cargando".
+    vi.spyOn(api, 'request').mockReturnValue(new Promise(() => {}))
 
     render(<DashboardPage />)
 
     expect(screen.getAllByRole('status')).toHaveLength(2)
   })
 
-  it('muestra los totales de productos y licencias', () => {
-    mockear(ok(resumen), ok(alertasVacias))
+  it('muestra los totales de productos y licencias', async () => {
+    simularApi(resumen, alertasVacias)
 
     render(<DashboardPage />)
 
-    const productos = screen.getByRole('heading', { name: 'Productos' }).closest('section')
+    const productos = (await screen.findByRole('heading', { name: 'Productos' })).closest('section')
     const licencias = screen.getByRole('heading', { name: 'Licencias' }).closest('section')
-
-    expect(productos).not.toBeNull()
-    expect(licencias).not.toBeNull()
 
     expect(within(productos as HTMLElement).getByText('10 en total')).toBeInTheDocument()
     expect(within(licencias as HTMLElement).getByText('4 en total')).toBeInTheDocument()
-
-    expect(screen.getByText('No hay alertas de vencimiento.')).toBeInTheDocument()
+    expect(await screen.findByText('No hay alertas de vencimiento.')).toBeInTheDocument()
   })
 
-  it('agrupa las alertas y enlaza al detalle', () => {
-    mockear(ok(resumen), ok(alertas))
+  it('agrupa las alertas y enlaza al detalle', async () => {
+    simularApi(resumen, alertas)
 
     render(<DashboardPage />)
 
-    expect(screen.getByRole('heading', { name: /Vencidos/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Vencidos/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Hasta 30 días/ })).toBeInTheDocument()
     expect(screen.getByText('Vencido hace 22 días')).toBeInTheDocument()
 
@@ -112,7 +94,6 @@ describe('DashboardPage', () => {
       'href',
       '#/productos/00000000-0000-4000-8000-000000000204',
     )
-
     expect(screen.getByRole('link', { name: /Farmacia Central/ })).toHaveAttribute(
       'href',
       '#/establecimientos/00000000-0000-4000-8000-000000000503',
