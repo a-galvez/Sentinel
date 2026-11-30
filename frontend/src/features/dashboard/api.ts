@@ -12,3 +12,7 @@ export function obtenerResumenDashboard(): Promise<DashboardResumen> {
 export function listarAlertas(): Promise<AlertasResponse> {
   return request<AlertasResponse>({ url: '/alertas', method: 'GET' }, alertasResponseSchema)
 }
+
+export function urlExpediente(productoId: string): string {
+  return `/productos/${productoId}/expediente`
+}
