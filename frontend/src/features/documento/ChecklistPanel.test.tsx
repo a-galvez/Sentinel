@@ -47,6 +47,7 @@ describe('ChecklistPanel', () => {
     expect(await screen.findByText('1')).toBeInTheDocument()
 
     await usuario.click(await screen.findByRole('checkbox'))
+    await screen.findByRole('button', { name: 'Registrar emisión' })
     fireEvent.change(screen.getByLabelText('Número'), { target: { value: 'RS-1' } })
     fireEvent.change(screen.getByLabelText('Fecha de emisión'), { target: { value: '2026-12-01' } })
     await usuario.click(await screen.findByRole('button', { name: 'Registrar emisión' }))
