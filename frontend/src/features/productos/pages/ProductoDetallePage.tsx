@@ -158,7 +158,7 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
         <section className="flex flex-col gap-4">
           <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
           <DocumentoPanel origen="registro" id={id} onCambio={reload} />
-          <ChecklistPanel origen="registro" id={id} />
+          <ChecklistPanel key={registro.estado} origen="registro" id={id} soloLectura={registro.estado !== 'EnTramite'} />
         </section>
       )}
 

@@ -2,13 +2,15 @@ import { z } from 'zod'
 
 export type DocumentoOrigen = 'registro' | 'licencia'
 
+const entero = z.number().int()
+
 export const tipoDocumentoSchema = z.looseObject({
-  tipoDocumentoId: z.number().int(),
+  tipoDocumentoId: entero,
   codigo: z.string(),
   nombre: z.string(),
   autoridadEmisora: z.string().optional(),
   baseLegal: z.string().optional(),
-  vigenciaMeses: z.number().int(),
+  vigenciaMeses: entero,
 })
 
 export const documentoSchema = z.looseObject({
@@ -41,5 +43,29 @@ export const emisionFormSchema = z.object({
   fechaEmision: fechaIsoSchema,
 })
 
+export const checklistSchema = z.looseObject({
+  origen: z.enum(['Registro', 'Licencia']),
+  origenId: z.uuid(),
+  tipoDocumento: tipoDocumentoSchema,
+  avance: z.looseObject({
+    cumplidos: entero,
+    total: entero,
+    porcentaje: z.number(),
+  }),
+  requisitos: z.array(
+    z.looseObject({
+      checklistRequisitoId: z.uuid(),
+      requisitoId: entero,
+      descripcion: z.string(),
+      tipoRequisito: z.enum(['Documento', 'Dato', 'Accion']),
+      orden: entero,
+      estado: z.enum(['Pendiente', 'Cumplido']),
+    }),
+  ),
+})
+
 export type Documento = z.infer<typeof documentoSchema>
 export type EmisionForm = z.infer<typeof emisionFormSchema>
+export type Checklist = z.infer<typeof checklistSchema>
+export type RequisitoChecklist = Checklist['requisitos'][number]
+export type EstadoRequisitoChecklist = RequisitoChecklist['estado']

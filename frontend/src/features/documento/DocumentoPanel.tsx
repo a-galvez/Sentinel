@@ -29,7 +29,6 @@ type ModalAbierto = 'emision' | 'verificacion' | 'sin-documento' | 'baja'
 type CambioLocal = {
   url: string
   documento?: Documento
-  eliminado?: boolean
   aviso?: string
 }
 
@@ -42,7 +41,7 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
 
   const local = cambio?.url === url ? cambio : null
-  const documento = local?.eliminado ? null : (local?.documento ?? data)
+  const documento = local?.documento ?? data
   const aviso = local?.aviso ?? null
   const titulo = origen === 'registro' ? 'Registro sanitario' : 'Licencia sanitaria'
   const entidad = origen === 'registro' ? 'producto' : 'establecimiento'
@@ -87,8 +86,9 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
     setErrorAccion(null)
     try {
       await darDeBajaDocumento(origen, id)
-      setCambio({ url, eliminado: true })
+      setCambio(null)
       setModal(null)
+      reload()
       onCambio?.()
     } catch (err) {
       setErrorAccion(
@@ -105,14 +105,6 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <Spinner />
         </section>
-      )
-    }
-    if (local?.eliminado) {
-      return (
-        <SinDocumento
-          titulo={titulo}
-          mensaje="El documento fue dado de baja y ya no aparece en alertas ni reportes."
-        />
       )
     }
     if (error?.status === 404) {
@@ -137,6 +129,8 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
 
   const verificando =
     documento.estado === 'NoVerificado' || documento.requiereVerificacion
+  // Emitido (Vigente, Por vencer o Vencido): se puede corregir la emisión o reiniciar el documento.
+  const emitido = !verificando && documento.estado !== 'EnTramite'
   const tipo = documento.tipoDocumento
   const datos: Array<[string, string]> = [
     ['Documento', tipo ? `${tipo.nombre} (${tipo.codigo})` : '—'],
@@ -203,14 +197,16 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
         )}
 
         <div className="flex flex-wrap justify-end gap-2">
-          {!verificando && (
+          {emitido && (
             <Button type="button" variant="secondary" onClick={() => abrir('emision')}>
               {documento.numero ? 'Corregir emisión' : 'Registrar emisión'}
             </Button>
           )}
-          <Button type="button" variant="danger" onClick={() => abrir('baja')}>
-            Dar de baja documento
-          </Button>
+          {emitido && (
+            <Button type="button" variant="danger" onClick={() => abrir('baja')}>
+              Dar de baja documento
+            </Button>
+          )}
         </div>
       </div>
 

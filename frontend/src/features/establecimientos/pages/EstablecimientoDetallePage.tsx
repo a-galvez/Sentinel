@@ -139,7 +139,7 @@ export function EstablecimientoDetallePage({
           id={data.establecimientoId}
           onCambio={recargar}
         />
-        <ChecklistPanel origen="licencia" id={data.establecimientoId} />
+        <ChecklistPanel key={data.licencia?.estado} origen="licencia" id={data.establecimientoId} soloLectura={data.licencia?.estado !== 'EnTramite'} />
       </section>
     </section>
   )
