@@ -8,7 +8,6 @@ import { EstadoBadge } from '@/shared/ui/EstadoBadge'
 import { Modal } from '@/shared/ui/Modal'
 import { Spinner } from '@/shared/ui/Spinner'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
-import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
 import { darDeBaja, editar, urlProducto } from '../api'
 import { productoResumenSchema } from '../schemas'
 import type { Producto } from '../schemas'
@@ -159,9 +158,8 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
 
       {registro && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
-          <DocumentoPanel origen="registro" id={id} />
-          <ChecklistPanel origen="registro" id={id} />
+          <h2 className="text-base font-semibold text-slate-800">Checklist</h2>
+          <ChecklistPanel origen="registro" id={id} soloLectura={registro.estado !== 'EnTramite'} />
         </section>
       )}
 

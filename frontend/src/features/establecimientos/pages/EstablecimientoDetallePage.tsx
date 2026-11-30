@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { navigate } from '@/app/router/types'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
-import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
 import { Button } from '@/shared/ui/Button'
 import { Spinner } from '@/shared/ui/Spinner'
 import { obtenerEstablecimiento } from '../api'
@@ -151,11 +150,10 @@ export function EstablecimientoDetallePage({
       </section>
 
       <section
-        aria-label="Documento y checklist de la licencia"
+        aria-label="Checklist de la licencia"
         className="flex flex-col gap-3"
       >
-        <DocumentoPanel origen="licencia" id={data.establecimientoId} />
-        <ChecklistPanel origen="licencia" id={data.establecimientoId} />
+        <ChecklistPanel origen="licencia" id={data.establecimientoId} soloLectura={data.licencia?.estado !== 'EnTramite'} />
       </section>
     </section>
   )
