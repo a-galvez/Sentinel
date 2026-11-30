@@ -1,11 +1,347 @@
+import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { ApiError } from '@/shared/api/errors'
+import { useFetch } from '@/shared/api/useFetch'
+import { formatearFecha } from '@/shared/lib/fechas'
+import { Button } from '@/shared/ui/Button'
+import { EstadoBadge } from '@/shared/ui/EstadoBadge'
+import { Modal } from '@/shared/ui/Modal'
+import { Spinner } from '@/shared/ui/Spinner'
+import {
+  darDeBajaDocumento,
+  registrarEmision,
+  urlDocumento,
+  verificarDocumento,
+} from './api'
+import { documentoSchema } from './schemas'
+import type { Documento, DocumentoOrigen, EmisionForm } from './schemas'
+import { FormularioEmision } from './FormularioEmision'
 
-export type DocumentoOrigen = 'registro' | 'licencia'
+export type { DocumentoOrigen }
 
-export function DocumentoPanel({ origen, id }: { origen: DocumentoOrigen; id: string }): ReactElement {
+type Props = {
+  origen: DocumentoOrigen
+  id: string
+  onCambio?: () => void
+}
+
+type ModalAbierto = 'emision' | 'verificacion' | 'sin-documento' | 'baja'
+type CambioLocal = {
+  url: string
+  documento?: Documento
+  eliminado?: boolean
+  aviso?: string
+}
+
+export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
+  const url = urlDocumento(origen, id)
+  const { data, loading, error, reload } = useFetch<Documento>(url, documentoSchema)
+  const [cambio, setCambio] = useState<CambioLocal | null>(null)
+  const [modal, setModal] = useState<ModalAbierto | null>(null)
+  const [procesando, setProcesando] = useState(false)
+  const [errorAccion, setErrorAccion] = useState<string | null>(null)
+
+  const local = cambio?.url === url ? cambio : null
+  const documento = local?.eliminado ? null : (local?.documento ?? data)
+  const aviso = local?.aviso ?? null
+  const titulo = origen === 'registro' ? 'Registro sanitario' : 'Licencia sanitaria'
+  const entidad = origen === 'registro' ? 'producto' : 'establecimiento'
+
+  function abrir(cual: ModalAbierto) {
+    setErrorAccion(null)
+    setModal(cual)
+  }
+
+  function aplicar(documento: Documento, mensaje: string) {
+    setCambio({ url, documento, aviso: mensaje })
+    setModal(null)
+    setErrorAccion(null)
+    onCambio?.()
+  }
+
+  async function guardarEmision(datos: EmisionForm) {
+    const verificacion = modal === 'verificacion'
+    const actualizado = verificacion
+      ? await verificarDocumento(origen, id, { tieneDocumento: true, ...datos })
+      : await registrarEmision(origen, id, datos)
+    aplicar(actualizado, verificacion ? 'Documento verificado.' : 'Emisión guardada.')
+  }
+
+  async function marcarSinDocumento() {
+    setProcesando(true)
+    setErrorAccion(null)
+    try {
+      const actualizado = await verificarDocumento(origen, id, { tieneDocumento: false })
+      aplicar(actualizado, 'El documento pasó a En trámite y se creó su checklist.')
+    } catch (err) {
+      setErrorAccion(
+        err instanceof ApiError ? err.message : 'No se pudo actualizar el documento.',
+      )
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  async function confirmarBaja() {
+    setProcesando(true)
+    setErrorAccion(null)
+    try {
+      await darDeBajaDocumento(origen, id)
+      setCambio({ url, eliminado: true })
+      setModal(null)
+      onCambio?.()
+    } catch (err) {
+      setErrorAccion(
+        err instanceof ApiError ? err.message : 'No se pudo dar de baja el documento.',
+      )
+    } finally {
+      setProcesando(false)
+    }
+  }
+
+  if (!documento) {
+    if (loading) {
+      return (
+        <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <Spinner />
+        </section>
+      )
+    }
+    if (local?.eliminado) {
+      return (
+        <SinDocumento
+          titulo={titulo}
+          mensaje="El documento fue dado de baja y ya no aparece en alertas ni reportes."
+        />
+      )
+    }
+    if (error?.status === 404) {
+      return (
+        <SinDocumento
+          titulo={titulo}
+          mensaje={`Este ${entidad} no tiene ${titulo.toLowerCase()}.`}
+        />
+      )
+    }
+    return (
+      <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <p className="text-sm text-red-600">
+          {error?.message ?? 'No se pudo cargar el documento.'}
+        </p>
+        <Button type="button" variant="secondary" className="mt-3" onClick={reload}>
+          Reintentar
+        </Button>
+      </section>
+    )
+  }
+
+  const verificando =
+    documento.estado === 'NoVerificado' || documento.requiereVerificacion
+  const tipo = documento.tipoDocumento
+  const datos: Array<[string, string]> = [
+    ['Documento', tipo ? `${tipo.nombre} (${tipo.codigo})` : '—'],
+    ['Autoridad emisora', tipo?.autoridadEmisora ?? '—'],
+    ['Número', documento.numero ?? '—'],
+    [
+      'Emisión',
+      documento.fechaEmision ? formatearFecha(documento.fechaEmision) : '—',
+    ],
+    [
+      'Vencimiento',
+      documento.fechaVencimiento ? formatearFecha(documento.fechaVencimiento) : '—',
+    ],
+    ['Vigencia', tipo ? `${tipo.vigenciaMeses} meses` : '—'],
+    ['Días para vencer', textoDias(documento.diasParaVencer)],
+    ['Checklist', documento.tieneChecklist ? 'Con checklist' : 'Sin checklist'],
+    ['Verificación', documento.requiereVerificacion ? 'Pendiente' : 'Resuelta'],
+  ]
+
   return (
-    <div className="rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-      Documento {origen} (id {id})
+    <section className="flex flex-col rounded-lg border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="border-l-4 border-teal-700 pl-3 text-lg font-semibold text-slate-800">
+              {titulo}
+            </h2>
+          </div>
+          <EstadoBadge estado={documento.estado} />
+        </div>
+      </div>
+
+      <dl className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        {datos.map(([etiqueta, valor]) => (
+          <Dato key={etiqueta} etiqueta={etiqueta} valor={valor} />
+        ))}
+      </dl>
+
+      {aviso && (
+        <p
+          role="status"
+          className="mx-5 mb-5 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800"
+        >
+          {aviso}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-4 border-t border-slate-100 p-5">
+        {verificando && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-medium">¿El {entidad} ya cuenta con este documento?</p>
+            <p className="mt-1">
+              Si aún no lo tiene, pasará a En trámite y se creará su checklist.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button type="button" onClick={() => abrir('verificacion')}>
+                Ya lo tiene
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => abrir('sin-documento')}>
+                Aún no lo tiene
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-end gap-2">
+          {!verificando && (
+            <Button type="button" variant="secondary" onClick={() => abrir('emision')}>
+              {documento.numero ? 'Corregir emisión' : 'Registrar emisión'}
+            </Button>
+          )}
+          <Button type="button" variant="danger" onClick={() => abrir('baja')}>
+            Dar de baja documento
+          </Button>
+        </div>
+      </div>
+
+      <Modal
+        abierto={modal === 'emision' || modal === 'verificacion'}
+        titulo={
+          modal === 'verificacion'
+            ? 'Verificar documento'
+            : documento.numero
+              ? 'Corregir emisión'
+              : 'Registrar emisión'
+        }
+        onCerrar={() => setModal(null)}
+      >
+        {modal === 'verificacion' && (
+          <p className="mb-3 text-sm text-slate-600">
+            Registra el número y la fecha de emisión que aparecen en el documento.
+          </p>
+        )}
+        <FormularioEmision
+          inicial={{
+            numero: documento.numero ?? '',
+            fechaEmision: documento.fechaEmision ?? '',
+          }}
+          textoGuardar={modal === 'verificacion' ? 'Verificar' : 'Guardar'}
+          onGuardar={guardarEmision}
+          onCancelar={() => setModal(null)}
+        />
+      </Modal>
+
+      <ModalConfirmacion
+        abierto={modal === 'sin-documento'}
+        titulo="Aún no tiene el documento"
+        mensaje="El documento pasará a En trámite y se creará su checklist."
+        textoConfirmar="Sí, aún no lo tiene"
+        procesando={procesando}
+        error={errorAccion}
+        onConfirmar={marcarSinDocumento}
+        onCerrar={() => {
+          if (!procesando) setModal(null)
+        }}
+      />
+
+      <ModalConfirmacion
+        abierto={modal === 'baja'}
+        titulo="Dar de baja el documento"
+        mensaje={`El documento dejará de aparecer en alertas, dashboard y expediente. El ${entidad} no se da de baja.`}
+        textoConfirmar="Dar de baja"
+        variante="danger"
+        procesando={procesando}
+        error={errorAccion}
+        onConfirmar={confirmarBaja}
+        onCerrar={() => {
+          if (!procesando) setModal(null)
+        }}
+      />
+    </section>
+  )
+}
+
+function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }): ReactElement {
+  return (
+    <div>
+      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        {etiqueta}
+      </dt>
+      <dd className="mt-0.5 text-sm text-slate-800">{valor}</dd>
     </div>
+  )
+}
+
+function textoDias(dias: number | null): string {
+  if (dias === null) return '—'
+  if (dias < 0) {
+    const abs = Math.abs(dias)
+    return `Venció hace ${abs} día${abs === 1 ? '' : 's'}`
+  }
+  if (dias === 0) return 'Vence hoy'
+  return `Vence en ${dias} día${dias === 1 ? '' : 's'}`
+}
+
+function SinDocumento({
+  titulo,
+  mensaje,
+}: {
+  titulo: string
+  mensaje: string
+}): ReactElement {
+  return (
+    <section className="rounded-lg border border-dashed border-slate-300 bg-white p-5">
+      <h2 className="border-l-4 border-slate-300 pl-3 text-lg font-semibold text-slate-800">
+        {titulo}
+      </h2>
+      <p className="mt-2 pl-4 text-sm text-slate-600">{mensaje}</p>
+    </section>
+  )
+}
+
+function ModalConfirmacion({
+  abierto,
+  titulo,
+  mensaje,
+  textoConfirmar,
+  variante = 'primary',
+  procesando,
+  error,
+  onConfirmar,
+  onCerrar,
+}: {
+  abierto: boolean
+  titulo: string
+  mensaje: string
+  textoConfirmar: string
+  variante?: 'primary' | 'danger'
+  procesando: boolean
+  error: string | null
+  onConfirmar: () => void
+  onCerrar: () => void
+}): ReactElement {
+  return (
+    <Modal abierto={abierto} titulo={titulo} onCerrar={onCerrar}>
+      <p className="text-sm text-slate-700">{mensaje}</p>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      <div className="mt-4 flex justify-end gap-2">
+        <Button type="button" variant="secondary" onClick={onCerrar} disabled={procesando}>
+          Cancelar
+        </Button>
+        <Button type="button" variant={variante} onClick={onConfirmar} disabled={procesando}>
+          {procesando ? 'Guardando…' : textoConfirmar}
+        </Button>
+      </div>
+    </Modal>
   )
 }

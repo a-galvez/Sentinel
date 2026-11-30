@@ -1,7 +1,18 @@
 import { api } from '@/shared/api/http'
 import { request } from '@/shared/api/request'
-import type { DocumentoOrigen } from './DocumentoPanel'
-import type { EstadoRequisitoChecklist } from './schemas'
+import { documentoSchema } from './schemas'
+import type {
+  Documento,
+  DocumentoOrigen,
+  EmisionForm,
+  EstadoRequisitoChecklist,
+} from './schemas'
+
+export type VerificacionRequest = {
+  tieneDocumento: boolean
+  numero?: string
+  fechaEmision?: string
+}
 
 export function urlChecklist(origen: DocumentoOrigen, id: string): string {
   return origen === 'registro'
@@ -24,14 +35,41 @@ export function actualizarRequisito(
   })
 }
 
+export function urlDocumento(origen: DocumentoOrigen, id: string): string {
+  return origen === 'registro'
+    ? `/productos/${id}/registro`
+    : `/establecimientos/${id}/licencia`
+}
+
 export function registrarEmision(
   origen: DocumentoOrigen,
   id: string,
-  datos: { numero: string; fechaEmision: string },
+  datos: EmisionForm,
+): Promise<Documento> {
+  return request<Documento>(
+    { url: urlDocumento(origen, id), method: 'PATCH', data: datos },
+    documentoSchema,
+  )
+}
+
+export function verificarDocumento(
+  origen: DocumentoOrigen,
+  id: string,
+  datos: VerificacionRequest,
+): Promise<Documento> {
+  return request<Documento>(
+    {
+      url: `${urlDocumento(origen, id)}/verificacion`,
+      method: 'POST',
+      data: datos,
+    },
+    documentoSchema,
+  )
+}
+
+export function darDeBajaDocumento(
+  origen: DocumentoOrigen,
+  id: string,
 ): Promise<void> {
-  return request<void>({
-    url: origen === 'registro' ? `/productos/${id}/registro` : `/establecimientos/${id}/licencia`,
-    method: 'PATCH',
-    data: datos,
-  })
+  return request<void>({ url: urlDocumento(origen, id), method: 'DELETE' })
 }

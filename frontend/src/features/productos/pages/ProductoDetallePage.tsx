@@ -8,11 +8,11 @@ import { EstadoBadge } from '@/shared/ui/EstadoBadge'
 import { Modal } from '@/shared/ui/Modal'
 import { Spinner } from '@/shared/ui/Spinner'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
+import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
 import { darDeBaja, editar, urlProducto } from '../api'
 import { productoResumenSchema } from '../schemas'
 import type { Producto } from '../schemas'
 import { FormularioEditarProducto } from '../components/FormularioEditarProducto'
-import { TarjetaRegistro } from '../components/TarjetaRegistro'
 
 export function ProductoDetallePage({ id }: { id: string }): ReactElement {
   const { data, loading, error, reload } = useFetch<Producto>(
@@ -154,12 +154,11 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
         </section>
       )}
 
-      <TarjetaRegistro registro={registro} />
-
       {registro && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold text-slate-800">Checklist</h2>
-          <ChecklistPanel origen="registro" id={id} soloLectura={registro.estado !== 'EnTramite'} />
+          <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
+          <DocumentoPanel origen="registro" id={id} onCambio={reload} />
+          <ChecklistPanel key={registro.estado} origen="registro" id={id} soloLectura={registro.estado !== 'EnTramite'} />
         </section>
       )}
 

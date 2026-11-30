@@ -2,11 +2,11 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { navigate } from '@/app/router/types'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
+import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
 import { Button } from '@/shared/ui/Button'
 import { Spinner } from '@/shared/ui/Spinner'
 import { obtenerEstablecimiento } from '../api'
 import { ConfirmarBaja } from '../components/ConfirmarBaja'
-import { ResumenLicencia } from '../components/ResumenLicencia'
 import { useSolicitud } from '../useSolicitud'
 
 export function EstablecimientoDetallePage({
@@ -15,7 +15,7 @@ export function EstablecimientoDetallePage({
   id: string
 }): ReactElement {
   const [confirmandoBaja, setConfirmandoBaja] = useState(false)
-  const { data, loading, error, recargar } = useSolicitud(
+  const { data, error, recargar } = useSolicitud(
     `establecimiento:${id}`,
     () => obtenerEstablecimiento(id),
   )
@@ -129,31 +129,17 @@ export function EstablecimientoDetallePage({
         </dl>
       </section>
 
-      <section aria-labelledby="licencia" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="licencia" className="text-lg font-semibold text-slate-800">
-            Licencia sanitaria
-          </h2>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={recargar}
-            disabled={loading}
-          >
-            {loading ? 'Actualizando…' : 'Actualizar'}
-          </Button>
-        </div>
-
-        <div aria-busy={loading}>
-          <ResumenLicencia licencia={data.licencia} />
-        </div>
-      </section>
-
       <section
-        aria-label="Checklist de la licencia"
+        aria-label="Documento y checklist de la licencia"
         className="flex flex-col gap-3"
       >
-        <ChecklistPanel origen="licencia" id={data.establecimientoId} soloLectura={data.licencia?.estado !== 'EnTramite'} />
+        <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
+        <DocumentoPanel
+          origen="licencia"
+          id={data.establecimientoId}
+          onCambio={recargar}
+        />
+        <ChecklistPanel key={data.licencia?.estado} origen="licencia" id={data.establecimientoId} soloLectura={data.licencia?.estado !== 'EnTramite'} />
       </section>
     </section>
   )

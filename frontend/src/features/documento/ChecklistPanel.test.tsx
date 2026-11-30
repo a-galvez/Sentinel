@@ -17,6 +17,17 @@ function checklist(estado: 'Pendiente' | 'Cumplido'): Checklist {
   }
 }
 
+const documento = {
+  tipoDocumento: { tipoDocumentoId: 1, codigo: 'REG-MED', nombre: 'Registro', vigenciaMeses: 60 },
+  estado: 'Vigente',
+  numero: 'RS-1',
+  fechaEmision: '2026-12-01',
+  fechaVencimiento: '2031-12-01',
+  diasParaVencer: 1,
+  requiereVerificacion: false,
+  tieneChecklist: true,
+}
+
 afterEach(() => vi.restoreAllMocks())
 
 describe('ChecklistPanel', () => {
@@ -24,7 +35,7 @@ describe('ChecklistPanel', () => {
     const usuario = userEvent.setup()
     let estado: 'Pendiente' | 'Cumplido' = 'Pendiente'
     const spy = vi.spyOn(api, 'request').mockImplementation(async (config) => {
-      if (config.url?.endsWith('/registro')) return { status: 200 } as never
+      if (config.url?.endsWith('/registro')) return { data: documento, status: 200 } as never
       if (config.method === 'PATCH') {
         estado = (config.data as { estado: 'Pendiente' | 'Cumplido' }).estado
         return { status: 204 } as never
