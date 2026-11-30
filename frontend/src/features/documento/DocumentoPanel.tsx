@@ -139,6 +139,8 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
     documento.estado === 'NoVerificado' || documento.requiereVerificacion
   const tipo = documento.tipoDocumento
   const datos: Array<[string, string]> = [
+    ['Documento', tipo ? `${tipo.nombre} (${tipo.codigo})` : '—'],
+    ['Autoridad emisora', tipo?.autoridadEmisora ?? '—'],
     ['Número', documento.numero ?? '—'],
     [
       'Emisión',
@@ -149,11 +151,9 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
       documento.fechaVencimiento ? formatearFecha(documento.fechaVencimiento) : '—',
     ],
     ['Vigencia', tipo ? `${tipo.vigenciaMeses} meses` : '—'],
-    [
-      'Días para vencer',
-      documento.diasParaVencer !== null ? String(documento.diasParaVencer) : '—',
-    ],
+    ['Días para vencer', textoDias(documento.diasParaVencer)],
     ['Checklist', documento.tieneChecklist ? 'Con checklist' : 'Sin checklist'],
+    ['Verificación', documento.requiereVerificacion ? 'Pendiente' : 'Resuelta'],
   ]
 
   return (
@@ -164,10 +164,6 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
             <h2 className="border-l-4 border-teal-700 pl-3 text-lg font-semibold text-slate-800">
               {titulo}
             </h2>
-            <p className="mt-1 pl-4 text-sm text-slate-600">
-              {tipo ? `${tipo.nombre} (${tipo.codigo})` : 'Documento sin tipo asignado'}
-              {tipo?.autoridadEmisora ? ` · ${tipo.autoridadEmisora}` : ''}
-            </p>
           </div>
           <EstadoBadge estado={documento.estado} />
         </div>
@@ -284,6 +280,16 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }): ReactEl
       <dd className="mt-0.5 text-sm text-slate-800">{valor}</dd>
     </div>
   )
+}
+
+function textoDias(dias: number | null): string {
+  if (dias === null) return '—'
+  if (dias < 0) {
+    const abs = Math.abs(dias)
+    return `Venció hace ${abs} día${abs === 1 ? '' : 's'}`
+  }
+  if (dias === 0) return 'Vence hoy'
+  return `Vence en ${dias} día${dias === 1 ? '' : 's'}`
 }
 
 function SinDocumento({

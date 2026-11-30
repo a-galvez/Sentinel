@@ -35,7 +35,9 @@ describe('DocumentoPanel', () => {
     render(<DocumentoPanel origen="registro" id="producto-1" />)
 
     expect(await screen.findByText('RS-0001-EJ')).toBeInTheDocument()
-    expect(screen.getByText('Registro de medicamento (REG-MED) · ARSA')).toBeInTheDocument()
+    expect(screen.getByText('Registro de medicamento (REG-MED)')).toBeInTheDocument()
+    expect(screen.getByText('ARSA')).toBeInTheDocument()
+    expect(screen.getByText('Vence en 1787 días')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Corregir emisión' })).toBeInTheDocument()
   })
 
