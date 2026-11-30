@@ -40,7 +40,104 @@ export const alertasResponseSchema = z.looseObject({
   de61A90Dias: z.array(alertaSchema),
 })
 
+// --- Expediente (H9) ---
+// Esquemas escritos desde `Docs/sentinel-openapi.yaml` (schemas Expediente,
+// RegistroSanitario, Checklist, Avance y Bloqueo). Se definen aquí para no
+// acoplar el feature con `features/productos`.
+
+export const estadoVencimientoSchema = z.enum([
+  'NoVerificado',
+  'EnTramite',
+  'Vigente',
+  'PorVencer',
+  'Vencido',
+])
+
+export const tipoDocumentoResumenSchema = z.looseObject({
+  tipoDocumentoId: entero,
+  codigo: z.string(),
+  nombre: z.string(),
+  autoridadEmisora: z.string().optional(),
+  baseLegal: z.string().optional(),
+  vigenciaMeses: entero,
+})
+
+export const catalogoItemSchema = z.looseObject({
+  id: entero,
+  nombre: z.string(),
+})
+
+export const registroSanitarioSchema = z.looseObject({
+  registroId: z.uuid(),
+  productoId: z.uuid(),
+  tipoDocumento: tipoDocumentoResumenSchema,
+  estado: estadoVencimientoSchema,
+  numero: z.string().nullable(),
+  fechaEmision: fechaIsoSchema.nullable(),
+  fechaVencimiento: fechaIsoSchema.nullable(),
+  diasParaVencer: z.number().int().nullable(),
+  requiereVerificacion: z.boolean(),
+  tieneChecklist: z.boolean(),
+})
+
+export const avanceSchema = z.looseObject({
+  cumplidos: entero,
+  total: entero,
+  porcentaje: z.number(),
+})
+
+export const bloqueoSchema = z.looseObject({
+  bloqueado: z.boolean(),
+  faltantes: z.array(tipoDocumentoResumenSchema),
+})
+
+export const requisitoChecklistSchema = z.looseObject({
+  checklistRequisitoId: z.uuid(),
+  requisitoId: entero,
+  descripcion: z.string(),
+  tipoRequisito: z.enum(['Documento', 'Dato', 'Accion']),
+  obligatorio: z.boolean(),
+  orden: entero,
+  estado: z.enum(['Pendiente', 'Cumplido']),
+  responsable: z
+    .looseObject({
+      usuarioId: z.uuid(),
+      nombre: z.string(),
+    })
+    .nullable(),
+  fechaLimite: fechaIsoSchema.nullable(),
+  fechaCumplimiento: z.iso.datetime().nullable(),
+})
+
+export const checklistSchema = z.looseObject({
+  origen: z.enum(['Registro', 'Licencia']),
+  origenId: z.uuid(),
+  tipoDocumento: tipoDocumentoResumenSchema,
+  avance: avanceSchema,
+  bloqueo: bloqueoSchema,
+  requisitos: z.array(requisitoChecklistSchema),
+})
+
+export const expedienteSchema = z.looseObject({
+  generadoEn: z.iso.datetime(),
+  empresa: z.looseObject({ nombre: z.string().optional() }),
+  producto: z.looseObject({
+    productoId: z.uuid(),
+    nombre: z.string(),
+    categoria: catalogoItemSchema,
+  }),
+  registro: registroSanitarioSchema.nullable().optional(),
+  checklist: checklistSchema.nullable().optional(),
+})
+
 export type TotalesPorEstado = z.infer<typeof totalesPorEstadoSchema>
 export type DashboardResumen = z.infer<typeof dashboardResumenSchema>
 export type Alerta = z.infer<typeof alertaSchema>
 export type AlertasResponse = z.infer<typeof alertasResponseSchema>
+export type Expediente = z.infer<typeof expedienteSchema>
+export type RegistroSanitarioExpediente = z.infer<typeof registroSanitarioSchema>
+export type ChecklistExpediente = z.infer<typeof checklistSchema>
+export type RequisitoExpediente = z.infer<typeof requisitoChecklistSchema>
+export type Avance = z.infer<typeof avanceSchema>
+export type Bloqueo = z.infer<typeof bloqueoSchema>
+export type TipoDocumentoResumen = z.infer<typeof tipoDocumentoResumenSchema>

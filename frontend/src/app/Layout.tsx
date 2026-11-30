@@ -75,7 +75,7 @@ export function Layout({ children }: { children: ReactNode }): ReactElement {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
         <Contenedor className="flex items-center justify-between gap-3 py-3">
           {/* Navegación en línea: md en adelante */}
           <nav className="hidden items-center gap-x-5 md:flex" aria-label="Principal">
