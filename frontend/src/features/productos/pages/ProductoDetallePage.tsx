@@ -9,6 +9,7 @@ import { Modal } from '@/shared/ui/Modal'
 import { Spinner } from '@/shared/ui/Spinner'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
 import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
+import type { Documento } from '@/features/documento/schemas'
 import { darDeBaja, editar, urlProducto } from '../api'
 import { productoResumenSchema } from '../schemas'
 import type { Producto } from '../schemas'
@@ -25,6 +26,15 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
   const [eliminando, setEliminando] = useState(false)
   const [errorBaja, setErrorBaja] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [documentoEmitido, setDocumentoEmitido] = useState<Documento | null>(null)
+
+  const alEmitir = useCallback(
+    (documento: Documento) => {
+      setDocumentoEmitido(documento)
+      reload()
+    },
+    [reload],
+  )
 
   const guardarNombre = useCallback(
     async (nombre: string) => {
@@ -157,8 +167,19 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
       {registro && (
         <section className="flex flex-col gap-4">
           <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
-          <DocumentoPanel origen="registro" id={id} onCambio={reload} />
-          <ChecklistPanel key={registro.estado} origen="registro" id={id} soloLectura={registro.estado !== 'EnTramite'} />
+          <DocumentoPanel
+            origen="registro"
+            id={id}
+            onCambio={reload}
+            actualizacion={documentoEmitido ?? undefined}
+          />
+          <ChecklistPanel
+            key={registro.estado}
+            origen="registro"
+            id={id}
+            soloLectura={registro.estado !== 'EnTramite'}
+            onEmision={alEmitir}
+          />
         </section>
       )}
 
