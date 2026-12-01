@@ -24,7 +24,7 @@ public class RegistroControllerTests
         var controller = CrearController(usuarios, empresas, uow);
 
         var result = await controller.Registro(
-            new("Farmacia Demo", "  María López  ", "  MARIA@DEMO.TEST  ", "clave-segura"),
+            new("Farmacia Demo", "  María López  ", "  MARIA@DEMO.TEST  ", "Clave-Segura1"),
             default);
 
         var response = RespuestaCreada(result);
@@ -41,7 +41,7 @@ public class RegistroControllerTests
         Assert.Equal(empresa.EmpresaId, usuario.EmpresaId);
         Assert.Equal(Ahora, empresa.FechaRegistro);
         Assert.True(usuario.Activo);
-        Assert.True(BCrypt.Net.BCrypt.Verify("clave-segura", usuario.PasswordHash));
+        Assert.True(BCrypt.Net.BCrypt.Verify("Clave-Segura1", usuario.PasswordHash));
         Assert.Equal(1, uow.Guardados);
     }
 
@@ -65,7 +65,7 @@ public class RegistroControllerTests
 
         var ex = await Assert.ThrowsAsync<ConflictException>(
             () => controller.Registro(
-                new("Farmacia Demo", "María López", "MARIA@DEMO.TEST", "clave-segura"),
+                new("Farmacia Demo", "María López", "MARIA@DEMO.TEST", "Clave-Segura1"),
                 default));
 
         Assert.Equal("CORREO_YA_REGISTRADO", ex.Code);
@@ -91,6 +91,36 @@ public class RegistroControllerTests
                 default));
 
         Assert.Contains(ex.Errors, e => e.PropertyName == "Password");
+    }
+
+    [Theory]
+    [InlineData("abcdef1!")] // sin mayúscula
+    [InlineData("Abcdefg!")] // sin número
+    [InlineData("Abcdefg1")] // sin carácter especial
+    [InlineData("Abc-1!")] // menos de 8 caracteres
+    public void Password_debil_lanza_validation_exception(string password)
+    {
+        var resultado = new RegistroValidator().Validate(
+            new RegistroRequest("Farmacia Demo", "María López", "maria@demo.test", password));
+
+        Assert.False(resultado.IsValid);
+        Assert.Contains(resultado.Errors, e => e.PropertyName == "Password");
+    }
+
+    [Fact]
+    public void Password_explica_cada_regla_incumplida()
+    {
+        var errores = new RegistroValidator()
+            .Validate(new RegistroRequest("Farmacia Demo", "María López", "maria@demo.test", "abcdefg"))
+            .Errors
+            .Where(e => e.PropertyName == "Password")
+            .Select(e => e.ErrorMessage)
+            .ToList();
+
+        Assert.Contains("La contraseña debe tener al menos 8 caracteres.", errores);
+        Assert.Contains("La contraseña debe incluir al menos una letra mayúscula.", errores);
+        Assert.Contains("La contraseña debe incluir al menos un número.", errores);
+        Assert.Contains("La contraseña debe incluir al menos un carácter especial.", errores);
     }
 
     private static RegistroController CrearController(
