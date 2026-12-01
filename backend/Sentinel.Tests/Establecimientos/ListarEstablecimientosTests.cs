@@ -14,11 +14,18 @@ public class ListarEstablecimientosTests : EstablecimientosTestBase
         CatalogoIds.TiposDocumento.LicenciaFuncionamientoEstablecimiento;
 
     private async Task<PaginaDto<EstablecimientoDto>> ListarAsync(
-        AppDbContext db, int pagina = 1, int tamano = 20)
+        AppDbContext db, string? q = null, string? estado = null, int pagina = 1, int tamano = 20)
     {
         var controller = ListarController(db);
         var action = await controller.Listar(
-            new ListarEstablecimientosRequest { Pagina = pagina, TamanoPagina = tamano }, default);
+            new ListarEstablecimientosRequest
+            {
+                Q = q,
+                Estado = estado,
+                Pagina = pagina,
+                TamanoPagina = tamano
+            },
+            default);
 
         var ok = Assert.IsType<OkObjectResult>(action.Result);
         return Assert.IsType<PaginaDto<EstablecimientoDto>>(ok.Value);
@@ -201,6 +208,86 @@ public class ListarEstablecimientosTests : EstablecimientosTestBase
 
         Assert.Equal(1, pagina.Total);
         Assert.Equal("Propia", pagina.Items.Single().Nombre);
+    }
+
+    [Fact]
+    public async Task Listar_busca_por_nombre_o_ubicacion()
+    {
+        await using var db = await CrearBaseAsync();
+        await SembrarEstablecimientoAsync(
+            db, CatalogoIds.TiposEstablecimiento.Farmacia, nombre: "Farmacia Central");
+        await SembrarEstablecimientoAsync(
+            db, CatalogoIds.TiposEstablecimiento.Farmacia, nombre: "Bodega Norte");
+
+        var porNombre = await ListarAsync(db, q: "Farmacia");
+        Assert.Equal(1, porNombre.Total);
+        Assert.Equal("Farmacia Central", porNombre.Items.Single().Nombre);
+
+        // La búsqueda también cubre la ubicación.
+        var porUbicacion = await ListarAsync(db, q: "Norte");
+        Assert.Equal("Bodega Norte", porUbicacion.Items.Single().Nombre);
+    }
+
+    [Fact]
+    public async Task Listar_filtra_por_estado_de_licencia()
+    {
+        await using var db = await CrearBaseAsync();
+
+        var vencido = await SembrarEstablecimientoAsync(db, CatalogoIds.TiposEstablecimiento.Farmacia);
+        await SembrarLicenciaAsync(
+            db, vencido.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy.AddYears(-1), fechaVencimiento: Hoy.AddDays(-1));
+
+        var vigente = await SembrarEstablecimientoAsync(db, CatalogoIds.TiposEstablecimiento.Farmacia);
+        await SembrarLicenciaAsync(
+            db, vigente.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy, fechaVencimiento: Hoy.AddDays(91));
+
+        var noVerificado = await SembrarEstablecimientoAsync(db, CatalogoIds.TiposEstablecimiento.Farmacia);
+        await SembrarLicenciaAsync(
+            db, noVerificado.EstablecimientoId, TipoDocumentoEstablecimiento,
+            estado: EstadoVencimiento.NoVerificado);
+
+        await SembrarEstablecimientoAsync(db, CatalogoIds.TiposEstablecimiento.Farmacia);
+
+        var vencidos = await ListarAsync(db, estado: "Vencido");
+        Assert.Equal(1, vencidos.Total);
+        Assert.Equal(vencido.EstablecimientoId, vencidos.Items.Single().EstablecimientoId);
+
+        var vigentes = await ListarAsync(db, estado: "Vigente");
+        Assert.Equal(1, vigentes.Total);
+        Assert.Equal(vigente.EstablecimientoId, vigentes.Items.Single().EstablecimientoId);
+
+        var noVerificados = await ListarAsync(db, estado: "NoVerificado");
+        Assert.Equal(1, noVerificados.Total);
+        Assert.Equal(noVerificado.EstablecimientoId, noVerificados.Items.Single().EstablecimientoId);
+
+        // Un estado sin coincidencias devuelve total 0.
+        var enTramite = await ListarAsync(db, estado: "EnTramite");
+        Assert.Equal(0, enTramite.Total);
+        Assert.Empty(enTramite.Items);
+    }
+
+    [Fact]
+    public async Task Listar_combinacion_de_busqueda_y_estado()
+    {
+        await using var db = await CrearBaseAsync();
+
+        var vencidoFarmacia = await SembrarEstablecimientoAsync(
+            db, CatalogoIds.TiposEstablecimiento.Farmacia, nombre: "Farmacia A");
+        await SembrarLicenciaAsync(
+            db, vencidoFarmacia.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy.AddYears(-1), fechaVencimiento: Hoy.AddDays(-1));
+
+        var vigenteFarmacia = await SembrarEstablecimientoAsync(
+            db, CatalogoIds.TiposEstablecimiento.Farmacia, nombre: "Farmacia B");
+        await SembrarLicenciaAsync(
+            db, vigenteFarmacia.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy, fechaVencimiento: Hoy.AddDays(91));
+
+        var pagina = await ListarAsync(db, q: "Farmacia", estado: "Vigente");
+        Assert.Equal(1, pagina.Total);
+        Assert.Equal("Farmacia B", pagina.Items.Single().Nombre);
     }
 
     [Fact]

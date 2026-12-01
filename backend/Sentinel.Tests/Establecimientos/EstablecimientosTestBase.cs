@@ -47,6 +47,13 @@ public abstract class EstablecimientosTestBase
             Tenant,
             new UnitOfWork(db),
             Clock,
+            new ListarEstablecimientos(
+                new EstablecimientoRepository(db),
+                new LicenciaRepository(db),
+                new ChecklistRepository(db),
+                new DocumentoRepository(db),
+                new CatalogoRepository(db),
+                Clock),
             new CrearEstablecimientoValidator(),
             new ListarEstablecimientosValidator());
 

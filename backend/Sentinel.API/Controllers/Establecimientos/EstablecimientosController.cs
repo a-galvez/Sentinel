@@ -29,6 +29,7 @@ public sealed class EstablecimientosController(
     ICurrentTenant tenant,
     IUnitOfWork unitOfWork,
     IClock clock,
+    ListarEstablecimientos listarEstablecimientos,
     IValidator<CrearEstablecimientoRequest> crearValidator,
     IValidator<ListarEstablecimientosRequest> listarValidator) : ControllerBase
 {
@@ -109,53 +110,9 @@ public sealed class EstablecimientosController(
     {
         await listarValidator.ValidateAndThrowAsync(request, ct);
 
-        var hoy = clock.HoyHonduras;
-        var total = await establecimientos.CountAsync(ct);
-        var lista = (await establecimientos.GetPagedAsync(request.Pagina, request.TamanoPagina, ct))
-            .ToList();
+        var pagina = await listarEstablecimientos.ManejarAsync(request, ct);
 
-        // Solo las licencias de la página, sin consultas N+1.
-        var licenciasDePagina = (await licencias.GetByEstablecimientosAsync(
-                lista.Select(e => e.EstablecimientoId).ToList(), ct))
-            .Where(l => l.TipoDocumentoId is not null)
-            .ToList();
-        var licenciasPorEstablecimiento = licenciasDePagina.ToLookup(l => l.EstablecimientoId);
-
-        var tiposDocumento = (await documentos.ObtenerTiposDocumentoAsync(
-                licenciasDePagina.Select(l => l.TipoDocumentoId!.Value).Distinct().ToList(), ct))
-            .ToDictionary(t => t.TipoDocumentoId);
-
-        var conChecklist = await checklists.LicenciaIdsConChecklistAsync(
-            licenciasDePagina.Select(l => l.LicenciaSanitariaId).ToList(), ct);
-
-        var nombresDeTipo = (await catalogos.TiposEstablecimientoAsync(ct))
-            .ToDictionary(t => t.TipoEstablecimientoId, t => t.Nombre);
-
-        var items = lista
-            .Select(e => new EstablecimientoDto
-            {
-                EstablecimientoId = e.EstablecimientoId,
-                Nombre = e.Nombre,
-                Ubicacion = e.Ubicacion,
-                Tipo = new TipoEstablecimientoDto
-                {
-                    Id = e.TipoEstablecimientoId,
-                    Nombre = nombresDeTipo.GetValueOrDefault(e.TipoEstablecimientoId, string.Empty)
-                },
-                Licencia = licenciasPorEstablecimiento[e.EstablecimientoId].FirstOrDefault() is { } licencia
-                    && tiposDocumento.TryGetValue(licencia.TipoDocumentoId!.Value, out var tipo)
-                        ? licencia.ToDto(tipo, conChecklist.Contains(licencia.LicenciaSanitariaId), hoy)
-                        : null
-            })
-            .ToList();
-
-        return Ok(new PaginaDto<EstablecimientoDto>
-        {
-            Pagina = request.Pagina,
-            TamanoPagina = request.TamanoPagina,
-            Total = total,
-            Items = items
-        });
+        return Ok(pagina);
     }
 
     [HttpGet("{establecimientoId:guid}")]
