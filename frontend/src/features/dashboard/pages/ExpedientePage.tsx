@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { useAuth } from '@/features/auth/useAuth'
 import { useFetch } from '@/shared/api/useFetch'
 import { Button } from '@/shared/ui/Button'
 import { Spinner } from '@/shared/ui/Spinner'
@@ -10,8 +11,12 @@ import { expedienteSchema } from '../schemas'
 import type { Expediente } from '../schemas'
 
 export function ExpedientePage({ id }: { id: string }): ReactElement {
+  const { estado } = useAuth()
+
+  // No disparar la petición hasta que la sesión esté resuelta: de lo contrario,
+  // tras una recarga el GET sale sin access token (vive solo en memoria) → 401.
   const { data, loading, error, reload } = useFetch<Expediente>(
-    urlExpediente(id),
+    estado === 'autenticado' ? urlExpediente(id) : null,
     expedienteSchema,
   )
 

@@ -67,10 +67,13 @@ export const catalogoItemSchema = z.looseObject({
   nombre: z.string(),
 })
 
+// `tipoDocumento` es nullable en el backend (RegistroSanitarioDto.TipoDocumento?):
+// null cuando el registro aún no tiene tipo de documento. Mismo criterio que
+// `features/productos/schemas.ts`.
 export const registroSanitarioSchema = z.looseObject({
   registroId: z.uuid(),
   productoId: z.uuid(),
-  tipoDocumento: tipoDocumentoResumenSchema,
+  tipoDocumento: tipoDocumentoResumenSchema.nullable(),
   estado: estadoVencimientoSchema,
   numero: z.string().nullable(),
   fechaEmision: fechaIsoSchema.nullable(),
@@ -96,7 +99,9 @@ export const requisitoChecklistSchema = z.looseObject({
   requisitoId: entero,
   descripcion: z.string(),
   tipoRequisito: z.enum(['Documento', 'Dato', 'Accion']),
-  obligatorio: z.boolean(),
+  // `obligatorio` está en el contrato pero el backend aún no lo serializa
+  // (RequisitoChecklistDto no lo expone). Opcional para no romper el parseo.
+  obligatorio: z.boolean().optional(),
   orden: entero,
   estado: z.enum(['Pendiente', 'Cumplido']),
   responsable: z
@@ -138,6 +143,11 @@ export type Expediente = z.infer<typeof expedienteSchema>
 export type RegistroSanitarioExpediente = z.infer<typeof registroSanitarioSchema>
 export type ChecklistExpediente = z.infer<typeof checklistSchema>
 export type RequisitoExpediente = z.infer<typeof requisitoChecklistSchema>
+// `obligatorio` es opcional hasta que el backend lo exponga; el tipo fija `boolean`
+// para que los consumidores no arrastren `undefined`.
+export type RequisitoChecklist = Omit<RequisitoExpediente, 'obligatorio'> & {
+  obligatorio: boolean
+}
 export type Avance = z.infer<typeof avanceSchema>
 export type Bloqueo = z.infer<typeof bloqueoSchema>
 export type TipoDocumentoResumen = z.infer<typeof tipoDocumentoResumenSchema>
