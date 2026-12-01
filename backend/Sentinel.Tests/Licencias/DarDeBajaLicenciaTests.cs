@@ -7,6 +7,7 @@ using Sentinel.Application.Features.Establecimientos.Listar;
 using Sentinel.Application.Features.LicenciasSanitarias;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
 using Sentinel.Domain.Constantes;
+using Sentinel.Domain.Enums;
 using Sentinel.Infrastructure.Persistence;
 
 namespace Sentinel.Tests.Licencias;
@@ -23,13 +24,14 @@ public class DarDeBajaLicenciaTests : LicenciasTestBase
     }
 
     [Fact]
-    public async Task DarDeBaja_marca_solo_la_licencia()
+    public async Task DarDeBaja_reinicia_la_licencia_a_NoVerificado()
     {
         await using var db = await CrearBaseAsync();
         var establecimiento = await SembrarEstablecimientoAsync(
             db, CatalogoIds.TiposEstablecimiento.Farmacia);
         var licencia = await SembrarLicenciaAsync(
-            db, establecimiento.EstablecimientoId, TipoDocumentoEstablecimiento);
+            db, establecimiento.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy, fechaVencimiento: Hoy.AddYears(1));
         await SembrarChecklistAsync(db, licencia.LicenciaSanitariaId);
 
         var result = await DarDeBajaAsync(db, establecimiento.EstablecimientoId);
@@ -41,14 +43,18 @@ public class DarDeBajaLicenciaTests : LicenciasTestBase
         var establecimientoGuardado = await db.Establecimientos.IgnoreQueryFilters()
             .SingleAsync(e => e.EstablecimientoId == establecimiento.EstablecimientoId);
 
-        Assert.True(licenciaGuardada.DadoDeBaja);
+        Assert.False(licenciaGuardada.DadoDeBaja);
+        Assert.Equal(EstadoVencimiento.NoVerificado, licenciaGuardada.Estado);
+        Assert.Null(licenciaGuardada.NumeroLicencia);
+        Assert.Null(licenciaGuardada.FechaEmision);
+        Assert.Null(licenciaGuardada.FechaVencimiento);
         Assert.False(establecimientoGuardado.DadoDeBaja);
-        Assert.Equal(1, await db.ChecklistRequisitos
+        Assert.Equal(0, await db.ChecklistRequisitos
             .CountAsync(c => c.LicenciaSanitariaId == licencia.LicenciaSanitariaId));
     }
 
     [Fact]
-    public async Task DarDeBaja_la_licencia_desaparece_de_los_endpoints()
+    public async Task DarDeBaja_la_licencia_vuelve_a_NoVerificado_en_los_endpoints()
     {
         await using var db = await CrearBaseAsync();
         var establecimiento = await SembrarEstablecimientoAsync(
@@ -59,29 +65,20 @@ public class DarDeBajaLicenciaTests : LicenciasTestBase
 
         await DarDeBajaAsync(db, establecimiento.EstablecimientoId);
 
-        var listarEstablecimientos = ListarController(db);
-        var accionEstablecimientos = await listarEstablecimientos.Listar(
-            new ListarEstablecimientosRequest(), default);
-        var okEstablecimientos = Assert.IsType<OkObjectResult>(accionEstablecimientos.Result);
-        var paginaEstablecimientos =
-            Assert.IsType<PaginaDto<EstablecimientoDto>>(okEstablecimientos.Value);
-        Assert.Equal(1, paginaEstablecimientos.Total);
-        Assert.Null(Assert.Single(paginaEstablecimientos.Items).Licencia);
-
         var obtenerEstablecimiento = ObtenerController(db);
         var accionObtener = await obtenerEstablecimiento.Obtener(
             establecimiento.EstablecimientoId, default);
         var okObtener = Assert.IsType<OkObjectResult>(accionObtener.Result);
-        Assert.Null(Assert.IsType<EstablecimientoDto>(okObtener.Value).Licencia);
-
-        var listarLicencias = ListarLicenciasController(db);
-        var accionLicencias = await listarLicencias.Listar(new ListarLicenciasRequest(), default);
-        var okLicencias = Assert.IsType<OkObjectResult>(accionLicencias.Result);
-        Assert.Equal(0, Assert.IsType<PaginaDto<LicenciaListadoDto>>(okLicencias.Value).Total);
+        var licencia = Assert.IsType<EstablecimientoDto>(okObtener.Value).Licencia;
+        Assert.NotNull(licencia);
+        Assert.Equal("NoVerificado", licencia.Estado);
+        Assert.True(licencia.RequiereVerificacion);
 
         var obtenerLicencia = ObtenerLicenciaController(db);
-        await Assert.ThrowsAsync<NotFoundException>(
-            () => obtenerLicencia.Obtener(establecimiento.EstablecimientoId, default));
+        var accionLicencia = await obtenerLicencia.Obtener(
+            establecimiento.EstablecimientoId, default);
+        var okLicencia = Assert.IsType<OkObjectResult>(accionLicencia.Result);
+        Assert.Equal("NoVerificado", Assert.IsType<LicenciaSanitariaDto>(okLicencia.Value).Estado);
     }
 
     [Fact]
@@ -125,18 +122,20 @@ public class DarDeBajaLicenciaTests : LicenciasTestBase
     }
 
     [Fact]
-    public async Task DarDeBaja_dos_veces_devuelve_404()
+    public async Task DarDeBaja_dos_veces_es_idempotente()
     {
         await using var db = await CrearBaseAsync();
         var establecimiento = await SembrarEstablecimientoAsync(
             db, CatalogoIds.TiposEstablecimiento.Farmacia);
         await SembrarLicenciaAsync(
-            db, establecimiento.EstablecimientoId, TipoDocumentoEstablecimiento);
+            db, establecimiento.EstablecimientoId, TipoDocumentoEstablecimiento,
+            fechaEmision: Hoy, fechaVencimiento: Hoy.AddYears(1));
 
         Assert.IsType<NoContentResult>(
             await DarDeBajaAsync(db, establecimiento.EstablecimientoId));
 
-        await Assert.ThrowsAsync<NotFoundException>(
-            () => DarDeBajaAsync(db, establecimiento.EstablecimientoId));
+        // Ya está en NoVerificado: reiniciar de nuevo no da error ni cambia nada visible.
+        Assert.IsType<NoContentResult>(
+            await DarDeBajaAsync(db, establecimiento.EstablecimientoId));
     }
 }

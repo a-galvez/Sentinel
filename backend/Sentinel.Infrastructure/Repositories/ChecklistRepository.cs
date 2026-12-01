@@ -38,6 +38,24 @@ public sealed class ChecklistRepository(AppDbContext db) : IChecklistRepository
 
     public void Agregar(ChecklistRequisito fila) => db.ChecklistRequisitos.Add(fila);
 
+    public async Task EliminarDeProductoAsync(Guid productoId, CancellationToken ct)
+    {
+        var filas = await db.ChecklistRequisitos
+            .Where(c => c.ProductoId == productoId)
+            .ToListAsync(ct);
+
+        db.ChecklistRequisitos.RemoveRange(filas);
+    }
+
+    public async Task EliminarDeLicenciaAsync(Guid licenciaId, CancellationToken ct)
+    {
+        var filas = await db.ChecklistRequisitos
+            .Where(c => c.LicenciaSanitariaId == licenciaId)
+            .ToListAsync(ct);
+
+        db.ChecklistRequisitos.RemoveRange(filas);
+    }
+
     public async Task<HashSet<Guid>> LicenciaIdsConChecklistAsync(IReadOnlyList<Guid> licenciaIds, CancellationToken ct)
     {
         if (licenciaIds.Count == 0) return [];

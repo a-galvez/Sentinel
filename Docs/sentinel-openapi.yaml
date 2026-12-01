@@ -931,13 +931,15 @@ paths:
     delete:
       tags: [Registros sanitarios]
       operationId: darDeBajaRegistro
-      summary: Dar de baja solo el registro del producto (H5)
+      summary: Reiniciar solo el registro del producto (H5)
       description: |
-        Baja lógica con confirmación. El producto no se da de baja. El registro
-        desaparece de alertas, dashboard y expediente.
+        Reinicia el registro a No verificado con confirmación. El producto no se da
+        de baja. Se limpian el número, la fecha de emisión, la fecha de vencimiento
+        y el checklist, para que el usuario pueda volver a indicar si ya tiene el
+        documento.
       responses:
         '204':
-          description: Registro dado de baja.
+          description: Registro reiniciado.
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '404':
@@ -1559,13 +1561,15 @@ paths:
     delete:
       tags: [Licencias sanitarias]
       operationId: darDeBajaLicencia
-      summary: Dar de baja solo la licencia del establecimiento (H6)
+      summary: Reiniciar solo la licencia del establecimiento (H6)
       description: |
-        Baja lógica con confirmación. El establecimiento no se da de baja. La licencia
-        desaparece de la lista de licencias, alertas, dashboard y checklist.
+        Reinicia la licencia a No verificado con confirmación. El establecimiento no
+        se da de baja. Se limpian el número, la fecha de emisión, la fecha de
+        vencimiento y el checklist, para que el usuario pueda volver a indicar si ya
+        tiene el documento.
       responses:
         '204':
-          description: Licencia dada de baja.
+          description: Licencia reiniciada.
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '404':

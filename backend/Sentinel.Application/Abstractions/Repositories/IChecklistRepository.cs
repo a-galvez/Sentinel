@@ -17,5 +17,11 @@ public interface IChecklistRepository
 
     void Agregar(ChecklistRequisito fila);
 
+    // Elimina físicamente las filas del checklist de un producto o licencia.
+    // Se usa al reiniciar un documento dado de baja (vuelve a NoVerificado):
+    // el checklist pertenece al trámite y debe reconstruirse desde cero.
+    Task EliminarDeProductoAsync(Guid productoId, CancellationToken ct);
+    Task EliminarDeLicenciaAsync(Guid licenciaId, CancellationToken ct);
+
     Task<HashSet<Guid>> LicenciaIdsConChecklistAsync(IReadOnlyList<Guid> licenciaIds, CancellationToken ct);
 }

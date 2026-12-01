@@ -412,7 +412,16 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
                 "El producto no existe o no tiene registro sanitario.");
         }
 
-        registro.DadoDeBaja = true;
+        // Reinicio: en lugar de ocultar el registro, se devuelve a su estado inicial
+        // para que el usuario pueda volver a indicar si ya lo tiene. El producto no se
+        // da de baja.
+        registro.DadoDeBaja = false;
+        registro.Estado = EstadoVencimiento.NoVerificado;
+        registro.NumeroRegistro = null;
+        registro.FechaEmision = null;
+        registro.FechaVencimiento = null;
+
+        await _checklists.EliminarDeProductoAsync(productoId, ct);
 
         await _unitOfWork.SaveChangesAsync(ct);
 

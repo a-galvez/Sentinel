@@ -39,7 +39,7 @@ describe('DocumentoPanel', () => {
     expect(screen.getByText('ARSA')).toBeInTheDocument()
     expect(screen.getByText('Vence en 1787 días')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Corregir emisión' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Dar de baja documento' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reiniciar documento' })).toBeInTheDocument()
   })
 
   it('pregunta si ya tiene el documento cuando está NoVerificado', async () => {
@@ -78,15 +78,15 @@ describe('DocumentoPanel', () => {
     expect(await screen.findByText('En trámite')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Registrar emisión' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Corregir emisión' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Dar de baja documento' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reiniciar documento' })).toBeNull()
   })
 
-  it('permite dar de baja un documento por vencer', async () => {
+  it('permite reiniciar un documento por vencer', async () => {
     simular({ ...vigente, estado: 'PorVencer' })
 
     render(<DocumentoPanel origen="registro" id="producto-1" />)
 
     expect(await screen.findByText('Por vencer')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Dar de baja documento' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reiniciar documento' })).toBeInTheDocument()
   })
 })

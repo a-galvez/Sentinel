@@ -76,7 +76,8 @@ Son tablas, no campos con lista cerrada.
 - **Estados** (catálogo `ESTADO_VENCIMIENTO`, guardado en `EstadoVencimientoId` de registro y licencia): No verificado, En trámite, Vigente (más de 90 días), Por vencer (hasta 90 días), Vencido.
 - **Bloqueo:** un documento queda bloqueado si falta una licencia **emitida** (con fechas) y **no vencida** del tipo que requiere. Una licencia No verificado o En trámite no cuenta. Se valida en el backend al consultar, no se guarda.
 - **Checklist (MVP):** se crea solo cuando el usuario indica que no tiene el documento. Se copian las filas y su orden. Si el catálogo agrega o quita requisitos después, los checklists ya creados no cambian (filas y orden). La descripción y el tipo de cada requisito se leen del catálogo, así que un cambio de texto en `REQUISITO` sí se refleja en los checklists existentes. Congelar también la descripción y el tipo (copia completa) queda para **post-MVP**.
-- **Baja lógica:** dar de baja un registro no es lo mismo que dar de baja el producto.
+- **Baja lógica:** dar de baja un registro no es lo mismo que dar de baja el producto. Bajar el producto (o el establecimiento) da de baja también su documento y lo oculta de listas y alertas.
+- **Reinicio:** dar de baja **solo** un registro o una licencia lo devuelve a No verificado y limpia su número, fechas y checklist, para poder volver a indicar si ya se tiene. El producto/establecimiento no se da de baja ni se borran sus datos.
 - **Renovación:** fuera del MVP.
 
 ## 5. Ejemplo
