@@ -3,6 +3,7 @@ using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Application.Common;
 using Sentinel.Application.Features.Catalogos.TipoEstablecimiento;
 using Sentinel.Application.Features.LicenciasSanitarias;
+using Sentinel.Domain.Enums;
 
 namespace Sentinel.Application.Features.Establecimientos.Listar;
 
@@ -18,9 +19,13 @@ public sealed class ListarEstablecimientos(
         ListarEstablecimientosRequest request, CancellationToken ct)
     {
         var hoy = clock.HoyHonduras;
+        var estado = request.Estado is null
+            ? (EstadoVencimiento?)null
+            : Enum.Parse<EstadoVencimiento>(request.Estado);
 
-        var total = await establecimientos.CountAsync(ct);
-        var listaEstablecimientos = (await establecimientos.GetPagedAsync(request.Pagina, request.TamanoPagina, ct))
+        var total = await establecimientos.CountAsync(request.Q, estado, hoy, ct);
+        var listaEstablecimientos = (await establecimientos.GetPagedAsync(
+                request.Q, estado, hoy, request.Pagina, request.TamanoPagina, ct))
             .ToList();
 
         // Solo las licencias de la página. Sin tipo de documento = ninguna regla aplicó: licencia null.

@@ -18,17 +18,21 @@ export const URL_TIPOS_ESTABLECIMIENTO = '/catalogos/tipos-establecimiento'
 export type ListarEstablecimientosParams = {
   pagina: number
   tamanoPagina: number
+  q?: string
+  estado?: string
 }
 
 export function listarEstablecimientos({
   pagina,
   tamanoPagina,
+  q,
+  estado,
 }: ListarEstablecimientosParams): Promise<EstablecimientoPagina> {
   return request<EstablecimientoPagina>(
     {
       url: '/establecimientos',
       method: 'GET',
-      params: { pagina, tamanoPagina },
+      params: { pagina, tamanoPagina, q: q || undefined, estado: estado || undefined },
     },
     establecimientoPaginaSchema,
   )

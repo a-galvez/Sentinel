@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Sentinel.Application.Features.Establecimientos.Listar;
 using Sentinel.Application.Features.LicenciasSanitarias.DarDeBaja;
 using Sentinel.Application.Features.LicenciasSanitarias.Listar;
 using Sentinel.Application.Features.LicenciasSanitarias.Obtener;
@@ -14,6 +15,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
+        services.AddScoped<ListarEstablecimientos>();
         services.AddScoped<ListarLicencias>();
         services.AddScoped<ObtenerLicencia>();
         services.AddScoped<RegistrarEmisionLicencia>();

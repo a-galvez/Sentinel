@@ -6,8 +6,12 @@ import type { ResultadoSolicitud } from './useSolicitud'
 export function useEstablecimientos(
   pagina: number,
   tamanoPagina: number,
+  filtros?: { q?: string; estado?: string },
 ): ResultadoSolicitud<EstablecimientoPagina> {
-  return useSolicitud(`establecimientos:${pagina}:${tamanoPagina}`, () =>
-    listarEstablecimientos({ pagina, tamanoPagina }),
+  const q = filtros?.q ?? ''
+  const estado = filtros?.estado ?? ''
+  return useSolicitud(
+    `establecimientos:${pagina}:${tamanoPagina}:${q}:${estado}`,
+    () => listarEstablecimientos({ pagina, tamanoPagina, q, estado }),
   )
 }

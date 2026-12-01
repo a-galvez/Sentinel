@@ -1,52 +1,41 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { Button } from '@/shared/ui/Button'
-import { Select } from '@/shared/ui/Select'
 import { Spinner } from '@/shared/ui/Spinner'
+import { FiltrosListado } from '@/shared/ui/FiltrosListado'
+import type { FiltrosListado as Filtros, OpcionFiltro } from '@/shared/ui/FiltrosListado'
 import { FormularioEstablecimiento } from '../components/FormularioEstablecimiento'
 import { Paginacion } from '../components/Paginacion'
 import { TablaEstablecimientos } from '../components/TablaEstablecimientos'
-import type { EstadoLicencia, EstablecimientoCreadoResponse } from '../schemas'
+import type { EstablecimientoCreadoResponse } from '../schemas'
 import { useEstablecimientos } from '../useEstablecimientos'
 
 const TAMANO_PAGINA = 20
 
-type FiltroEstado = 'todos' | 'sin-licencia' | EstadoLicencia
-
-const FILTROS: { valor: FiltroEstado; texto: string }[] = [
-  { valor: 'todos', texto: 'Todos' },
+const OPCIONES_ESTADO: OpcionFiltro[] = [
+  { valor: '', texto: 'Todos' },
   { valor: 'NoVerificado', texto: 'No verificado' },
   { valor: 'EnTramite', texto: 'En trámite' },
   { valor: 'Vigente', texto: 'Vigente' },
   { valor: 'PorVencer', texto: 'Por vencer' },
   { valor: 'Vencido', texto: 'Vencido' },
-  { valor: 'sin-licencia', texto: 'Sin licencia' },
 ]
-
-function esFiltroEstado(valor: string): valor is FiltroEstado {
-  return FILTROS.some((filtro) => filtro.valor === valor)
-}
 
 export function EstablecimientosPage(): ReactElement {
   const [pagina, setPagina] = useState(1)
+  const [filtros, setFiltros] = useState<Filtros>({ q: '', estado: '' })
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [exito, setExito] = useState<EstablecimientoCreadoResponse | null>(null)
-  const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>('todos')
   const { data, loading, error, recargar } = useEstablecimientos(
     pagina,
     TAMANO_PAGINA,
+    filtros,
   )
 
-  const itemsVisibles =
-    data?.items.filter((establecimiento) => {
-      if (filtroEstado === 'todos') return true
-      if (filtroEstado === 'sin-licencia') {
-        return establecimiento.licencia === null
-      }
-      return establecimiento.licencia?.estado === filtroEstado
-    }) ?? []
-
-  const conFiltro = filtroEstado !== 'todos'
+  function cambiarFiltros(nuevos: Filtros): void {
+    setFiltros(nuevos)
+    setPagina(1)
+  }
 
   function abrirFormulario(): void {
     setExito(null)
@@ -56,7 +45,7 @@ export function EstablecimientosPage(): ReactElement {
   function alCrear(respuesta: EstablecimientoCreadoResponse): void {
     setExito(respuesta)
     setMostrarFormulario(false)
-    setFiltroEstado('todos')
+    setFiltros({ q: '', estado: '' })
     if (pagina === 1) {
       recargar()
     } else {
@@ -93,6 +82,14 @@ export function EstablecimientosPage(): ReactElement {
         />
       )}
 
+      <FiltrosListado
+        filtros={filtros}
+        opcionesEstado={OPCIONES_ESTADO}
+        labelBusqueda="Buscar"
+        placeholderBusqueda="Nombre o ubicación"
+        onCambiar={cambiarFiltros}
+      />
+
       {error && (
         <div
           role="alert"
@@ -124,76 +121,27 @@ export function EstablecimientosPage(): ReactElement {
             </p>
           )}
 
-          {data.items.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-              <p className="font-medium text-slate-700">
-                Aún no tienes establecimientos registrados.
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Usa “Registrar establecimiento” para crear el primero.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="w-full max-w-xs">
-                  <Select
-                    label="Estado de la licencia"
-                    value={filtroEstado}
-                    onChange={(evento) => {
-                      const valor = evento.target.value
-                      if (esFiltroEstado(valor)) setFiltroEstado(valor)
-                    }}
-                  >
-                    {FILTROS.map((filtro) => (
-                      <option key={filtro.valor} value={filtro.valor}>
-                        {filtro.texto}
-                      </option>
-                    ))}
-                  </Select>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Filtra los establecimientos de esta página.
-                  </p>
-                </div>
-
-                {conFiltro && (
-                  <p className="text-sm text-slate-500" aria-live="polite">
-                    {itemsVisibles.length} de {data.items.length} en esta página
-                  </p>
-                )}
+          <div aria-busy={loading}>
+            {data.items.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+                <p className="font-medium text-slate-700">
+                  No hay establecimientos que coincidan.
+                </p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Ajusta los filtros o registra un nuevo establecimiento.
+                </p>
               </div>
+            ) : (
+              <TablaEstablecimientos items={data.items} />
+            )}
+          </div>
 
-              <div aria-busy={loading}>
-                {itemsVisibles.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-                    <p className="font-medium text-slate-700">
-                      No hay establecimientos con ese estado en esta página.
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Cambia de página o quita el filtro.
-                    </p>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="mt-4"
-                      onClick={() => setFiltroEstado('todos')}
-                    >
-                      Quitar filtro
-                    </Button>
-                  </div>
-                ) : (
-                  <TablaEstablecimientos items={itemsVisibles} />
-                )}
-              </div>
-
-              <Paginacion
-                pagina={pagina}
-                tamanoPagina={data.tamanoPagina}
-                total={data.total}
-                onCambiar={setPagina}
-              />
-            </>
-          )}
+          <Paginacion
+            pagina={data.pagina}
+            tamanoPagina={data.tamanoPagina}
+            total={data.total}
+            onCambiar={setPagina}
+          />
         </>
       )}
     </section>
