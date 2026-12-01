@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import type { FormEvent, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { ApiError } from '@/shared/api/errors'
 import { useFetch } from '@/shared/api/useFetch'
 import { Button } from '@/shared/ui/Button'
-import { Input } from '@/shared/ui/Input'
 import { Spinner } from '@/shared/ui/Spinner'
 import { Table } from '@/shared/ui/Table'
 import type { ColumnaTabla } from '@/shared/ui/Table'
 import { actualizarRequisito, registrarEmision, urlChecklist } from './api'
 import { checklistSchema } from './schemas'
-import type { Checklist, DocumentoOrigen, RequisitoChecklist } from './schemas'
+import type { Checklist, Documento, DocumentoOrigen, EmisionForm, RequisitoChecklist } from './schemas'
+import { FormularioEmision } from './FormularioEmision'
 
 const SHADOW = 'shadow-[shadow:rgba(50,50,93,0.25)_0px_6px_12px_-2px,rgba(0,0,0,0.3)_0px_3px_7px_-3px]'
 
@@ -17,16 +17,16 @@ export function ChecklistPanel({
   origen,
   id,
   soloLectura = false,
+  onEmision,
 }: {
   origen: DocumentoOrigen
   id: string
   soloLectura?: boolean
+  onEmision?: (documento: Documento) => void
 }): ReactElement {
   const { data, loading, error, reload } = useFetch<Checklist>(urlChecklist(origen, id), checklistSchema)
   const [guardando, setGuardando] = useState<string | null>(null)
   const [errorFila, setErrorFila] = useState<string | null>(null)
-  const [guardandoEmision, setGuardandoEmision] = useState(false)
-  const [errorEmision, setErrorEmision] = useState<string | null>(null)
   const [bloqueado, setBloqueado] = useState(false)
 
   if (!data) {
@@ -72,24 +72,11 @@ export function ChecklistPanel({
     }
   }
 
-  async function emitir(evento: FormEvent<HTMLFormElement>): Promise<void> {
-    evento.preventDefault()
-    const datos = new FormData(evento.currentTarget)
-    setGuardandoEmision(true)
-    setErrorEmision(null)
-
-    try {
-      await registrarEmision(origen, id, {
-        numero: String(datos.get('numero') ?? '').trim(),
-        fechaEmision: String(datos.get('fechaEmision') ?? ''),
-      })
-      setBloqueado(true)
-      reload()
-    } catch (err) {
-      setErrorEmision(err instanceof ApiError ? err.message : 'No se pudo registrar la emisión.')
-    } finally {
-      setGuardandoEmision(false)
-    }
+  async function guardarEmision(datos: EmisionForm): Promise<void> {
+    const actualizado = await registrarEmision(origen, id, datos)
+    setBloqueado(true)
+    onEmision?.(actualizado)
+    reload()
   }
 
   const columnas: ColumnaTabla<(typeof filas)[number]>[] = [
@@ -151,20 +138,12 @@ export function ChecklistPanel({
 
       {/* TODO(P4): el aviso de bloqueo se mostrará cuando se integre `bloqueo.faltantes`. */}
       {completo && !lectura && (
-        <form
-          onSubmit={emitir}
-          className="flex flex-wrap items-end gap-2 rounded-md border border-green-200 bg-green-50 p-3"
-        >
-          <p className="w-full text-sm text-green-900">
+        <div className="rounded-md border border-green-200 bg-green-50 p-3">
+          <p className="mb-3 text-sm text-green-900">
             Requisitos cumplidos. Registra la emisión cuando ARSA entregue el documento.
           </p>
-          <Input label="Número" name="numero" required />
-          <Input label="Fecha de emisión" name="fechaEmision" type="date" required />
-          <Button type="submit" disabled={guardandoEmision}>
-            {guardandoEmision ? 'Guardando…' : 'Registrar emisión'}
-          </Button>
-          {errorEmision && <p className="w-full text-sm text-red-700">{errorEmision}</p>}
-        </form>
+          <FormularioEmision textoGuardar="Registrar emisión" onGuardar={guardarEmision} />
+        </div>
       )}
 
       {lectura && (

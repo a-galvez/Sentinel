@@ -4,7 +4,7 @@ import { clearTokens, getAccessToken } from './tokens'
 import { refrescarTokens, notificarSesionExpirada } from './session'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api/v1',
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5186/api/v1',
 })
 
 type Reintentable = InternalAxiosRequestConfig & { _reintento?: boolean }
