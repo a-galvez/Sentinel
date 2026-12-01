@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { applyApiErrors } from '@/shared/api/applyApiErrors'
-import { ApiError } from '@/shared/api/errors'
+import { ApiError, mensajeErrorBackend } from '@/shared/api/errors'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
 import { Select } from '@/shared/ui/Select'
@@ -18,6 +18,8 @@ type Props = {
   onCreado: (respuesta: EstablecimientoCreadoResponse) => void
   onCancelar: () => void
 }
+
+const CAMPOS_FORMULARIO = ['nombre', 'tipoEstablecimientoId', 'ubicacion'] as const
 
 export function FormularioEstablecimiento({
   onCreado,
@@ -54,13 +56,13 @@ export function FormularioEstablecimiento({
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 400) {
-          applyApiErrors<CrearEstablecimientoForm>(err, setError)
+          applyApiErrors<CrearEstablecimientoForm>(err, setError, CAMPOS_FORMULARIO)
         } else {
-          setError('root', { message: err.message })
+          setError('root', { message: mensajeErrorBackend(err) })
         }
       } else {
         setError('root', {
-          message: 'No se pudo conectar con el servidor.',
+          message: mensajeErrorBackend(err),
         })
       }
     }

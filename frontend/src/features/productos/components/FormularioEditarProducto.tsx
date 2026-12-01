@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ApiError } from '@/shared/api/errors'
+import { ApiError, mensajeErrorBackend } from '@/shared/api/errors'
 import { applyApiErrors } from '@/shared/api/applyApiErrors'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -13,6 +13,8 @@ type Props = {
   onGuardar: (nombre: string) => Promise<void>
   onCancelar: () => void
 }
+
+const CAMPOS_FORMULARIO = ['nombre'] as const
 
 // La categoría no se edita: es inmutable según el contrato.
 export function FormularioEditarProducto({
@@ -35,8 +37,10 @@ export function FormularioEditarProducto({
       await onGuardar(nombre)
     } catch (err) {
       if (err instanceof ApiError) {
-        applyApiErrors<EditarProductoForm>(err, setError)
-        setError('root', { message: err.message })
+        applyApiErrors<EditarProductoForm>(err, setError, CAMPOS_FORMULARIO)
+        if (!err.errors || Object.keys(err.errors).length === 0) {
+          setError('root', { message: mensajeErrorBackend(err) })
+        }
       } else {
         setError('root', { message: 'No se pudo guardar el producto.' })
       }

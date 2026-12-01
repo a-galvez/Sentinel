@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ApiError } from '@/shared/api/errors'
+import { ApiError, mensajeErrorBackend } from '@/shared/api/errors'
 import { applyApiErrors } from '@/shared/api/applyApiErrors'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -14,6 +14,8 @@ type Props = {
   onGuardar: (datos: EmisionForm) => Promise<void>
   onCancelar: () => void
 }
+
+const CAMPOS_FORMULARIO = ['numero', 'fechaEmision'] as const
 
 export function FormularioEmision({
   inicial,
@@ -39,10 +41,12 @@ export function FormularioEmision({
       await onGuardar(datos)
     } catch (err) {
       if (err instanceof ApiError) {
-        applyApiErrors<EmisionForm>(err, setError)
-        setError('root', { message: err.message })
+        applyApiErrors<EmisionForm>(err, setError, CAMPOS_FORMULARIO)
+        if (!err.errors || Object.keys(err.errors).length === 0) {
+          setError('root', { message: mensajeErrorBackend(err) })
+        }
       } else {
-        setError('root', { message: 'No se pudo guardar la emisión.' })
+        setError('root', { message: mensajeErrorBackend(err) })
       }
     }
   })

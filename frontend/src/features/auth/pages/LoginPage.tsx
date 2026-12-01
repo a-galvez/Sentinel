@@ -3,7 +3,7 @@ import type { ReactElement } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { navigate } from '@/app/router/types'
-import { ApiError } from '@/shared/api/errors'
+import { ApiError, mensajeErrorBackend } from '@/shared/api/errors'
 import { applyApiErrors } from '@/shared/api/applyApiErrors'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -71,9 +71,17 @@ export function LoginPage(): ReactElement {
 }
 
 function mensajeRaiz(err: unknown): string {
-  if (err instanceof ApiError) return err.message
-  return 'No se pudo conectar con el servidor.'
+  return mensajeErrorBackend(err)
 }
+
+const CAMPOS_LOGIN = ['correo', 'password'] as const
+const CAMPOS_REGISTRO = [
+  'nombreEmpresa',
+  'nombre',
+  'correo',
+  'password',
+  'confirmarPassword',
+] as const
 
 function FormularioLogin({
   onEnviar,
@@ -98,8 +106,10 @@ function FormularioLogin({
         if (err.status === 401) {
           setError('root', { message: err.message })
         } else {
-          applyApiErrors<LoginForm>(err, setError)
-          setError('root', { message: err.message })
+          applyApiErrors<LoginForm>(err, setError, CAMPOS_LOGIN)
+          if (!err.errors || Object.keys(err.errors).length === 0) {
+            setError('root', { message: err.message })
+          }
         }
       } else {
         setError('root', { message: mensajeRaiz(err) })
@@ -160,8 +170,10 @@ function FormularioRegistro({
         if (err.status === 409) {
           setError('root', { message: err.message })
         } else {
-          applyApiErrors<RegistroForm>(err, setError)
-          setError('root', { message: err.message })
+          applyApiErrors<RegistroForm>(err, setError, CAMPOS_REGISTRO)
+          if (!err.errors || Object.keys(err.errors).length === 0) {
+            setError('root', { message: err.message })
+          }
         }
       } else {
         setError('root', { message: mensajeRaiz(err) })
