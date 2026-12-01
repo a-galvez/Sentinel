@@ -1,11 +1,31 @@
 import { render, screen } from '@testing-library/react'
+import type { ReactElement, ReactNode } from 'react'
 import type { AxiosAdapter, AxiosResponse } from 'axios'
 import { AxiosError } from 'axios'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext } from '@/features/auth/auth-context'
+import type { AuthContextValue } from '@/features/auth/auth-context'
 import { api } from '@/shared/api/http'
 import type { Expediente } from '../schemas'
 import { ExpedientePage } from './ExpedientePage'
+
+// Provee solo lo que ExpedientePage usa (estado de sesión) sin montar el
+// AuthProvider completo (que dispararía la restauración de sesión en tests).
+const authAutenticado: AuthContextValue = {
+  estado: 'autenticado',
+  usuario: null,
+  login: vi.fn(),
+  registro: vi.fn(),
+  logout: vi.fn(),
+}
+
+function renderPagina(ui: ReactElement): ReturnType<typeof render> {
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <AuthContext.Provider value={authAutenticado}>{children}</AuthContext.Provider>
+  )
+  return render(ui, { wrapper: Wrapper })
+}
 
 const PRODUCTO_ID = '00000000-0000-4000-8000-000000000201'
 
@@ -95,7 +115,7 @@ describe('ExpedientePage', () => {
   it('muestra un cargador mientras llega el expediente', () => {
     api.defaults.adapter = () => new Promise<AxiosResponse>(() => {})
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
@@ -103,7 +123,7 @@ describe('ExpedientePage', () => {
   it('muestra el expediente que devuelve la API', async () => {
     usarExpediente(expediente)
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(
       await screen.findByRole('heading', { name: 'Registro sanitario de medicamento' }),
@@ -122,7 +142,7 @@ describe('ExpedientePage', () => {
   it('avisa cuando el producto no existe o está dado de baja', async () => {
     usarError(404, 'Producto no encontrado.')
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(
       await screen.findByText('El producto no existe o fue dado de baja.'),
@@ -138,7 +158,7 @@ describe('ExpedientePage', () => {
     const user = userEvent.setup()
     usarError(500, 'Ocurrió un error inesperado.')
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
     await screen.findByText('Ocurrió un error inesperado.')
 
     usarExpediente(expediente) // ahora la API responde bien
@@ -154,7 +174,7 @@ describe('ExpedientePage', () => {
       usarExpediente(expediente)
       const user = userEvent.setup()
 
-      render(<ExpedientePage id={PRODUCTO_ID} />)
+      renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
       await screen.findByRole('heading', { name: 'Registro sanitario de medicamento' })
 
       await user.click(screen.getByRole('button', { name: /Imprimir/ }))
@@ -165,7 +185,7 @@ describe('ExpedientePage', () => {
     it('muestra aviso cuando no hay registro ni checklist', async () => {
     usarExpediente({ ...expediente, registro: null, checklist: null })
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(await screen.findByText('Sin registro sanitario')).toBeInTheDocument()
     expect(screen.queryByText('Checklist')).not.toBeInTheDocument()
@@ -174,7 +194,7 @@ describe('ExpedientePage', () => {
   it('muestra aviso cuando no hay registro ni checklist', async () => {
     usarExpediente({ ...expediente, registro: null, checklist: null })
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(
       await screen.findByRole('heading', { name: 'Sin registro sanitario' }),
@@ -200,7 +220,7 @@ describe('ExpedientePage', () => {
       checklist: null,
     })
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(
       await screen.findByText(/lleva 22 días vencido/),
@@ -224,7 +244,7 @@ describe('ExpedientePage', () => {
       checklist: null,
     })
 
-    render(<ExpedientePage id={PRODUCTO_ID} />)
+    renderPagina(<ExpedientePage id={PRODUCTO_ID} />)
 
     expect(await screen.findByText(/lleva 1 día vencido/)).toBeInTheDocument()
   })

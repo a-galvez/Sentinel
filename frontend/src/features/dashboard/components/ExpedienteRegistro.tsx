@@ -19,6 +19,20 @@ export function ExpedienteRegistro({ registro }: Props): ReactElement {
   }
 
   const documento = registro.tipoDocumento
+
+  // Un registro puede no tener tipo de documento todavía (null en el backend).
+  if (!documento) {
+    return (
+      <section className="rounded-md border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
+        <h2 className="text-base font-semibold text-slate-800">Registro en trámite</h2>
+        <p>Aún no se ha definido el documento de este registro sanitario.</p>
+        <div className="mt-3">
+          <EstadoBadge estado={registro.estado} />
+        </div>
+      </section>
+    )
+  }
+
   const dias = registro.diasParaVencer
   const diasVencido = dias !== null && dias < 0 ? Math.abs(dias) : null
 

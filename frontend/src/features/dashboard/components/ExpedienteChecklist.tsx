@@ -40,36 +40,50 @@ function codigoFaltante(nombre: string, codigo: string | undefined): string {
   return codigo ? `${nombre} (${codigo})` : nombre
 }
 
-const columnas: ColumnaTabla<RequisitoExpediente>[] = [
-  { clave: 'orden', titulo: '#', render: (r) => r.orden, className: 'w-10 tabular-nums' },
-  {
-    clave: 'descripcion',
-    titulo: 'Requisito',
-    render: (r) => (
-      <span className={r.obligatorio ? 'text-slate-800' : 'text-slate-600'}>
-        {r.descripcion}
-      </span>
-    ),
-  },
-  { clave: 'tipo', titulo: 'Tipo', render: (r) => TIPO_REQUISITO[r.tipoRequisito] },
-  {
-    clave: 'obligatorio',
-    titulo: 'Obligatorio',
-    render: (r) => (r.obligatorio ? 'Sí' : 'No'),
-  },
-  { clave: 'estado', titulo: 'Estado', render: (r) => <EstadoRequisito estado={r.estado} /> },
-  {
-    clave: 'responsable',
-    titulo: 'Responsable',
-    render: (r) => r.responsable?.nombre || '—',
-  },
-  { clave: 'limite', titulo: 'Límite', render: (r) => fechaLimite(r.fechaLimite) },
-  {
-    clave: 'cumplido',
-    titulo: 'Cumplido',
-    render: (r) => fechaCumplimiento(r.fechaCumplimiento),
-  },
-]
+// `obligatorio` puede faltar en la respuesta (el backend aún no lo envía):
+// si ningún requisito lo trae, no se muestra la columna.
+function columnas(
+  conObligatorio: boolean,
+): ColumnaTabla<RequisitoExpediente>[] {
+  const base: ColumnaTabla<RequisitoExpediente>[] = [
+    { clave: 'orden', titulo: '#', render: (r) => r.orden, className: 'w-10 tabular-nums' },
+    {
+      clave: 'descripcion',
+      titulo: 'Requisito',
+      render: (r) => (
+        <span className={r.obligatorio ? 'text-slate-800' : 'text-slate-600'}>
+          {r.descripcion}
+        </span>
+      ),
+    },
+    { clave: 'tipo', titulo: 'Tipo', render: (r) => TIPO_REQUISITO[r.tipoRequisito] },
+  ]
+
+  if (conObligatorio) {
+    base.push({
+      clave: 'obligatorio',
+      titulo: 'Obligatorio',
+      render: (r) => (r.obligatorio ? 'Sí' : 'No'),
+    })
+  }
+
+  base.push(
+    { clave: 'estado', titulo: 'Estado', render: (r) => <EstadoRequisito estado={r.estado} /> },
+    {
+      clave: 'responsable',
+      titulo: 'Responsable',
+      render: (r) => r.responsable?.nombre || '—',
+    },
+    { clave: 'limite', titulo: 'Límite', render: (r) => fechaLimite(r.fechaLimite) },
+    {
+      clave: 'cumplido',
+      titulo: 'Cumplido',
+      render: (r) => fechaCumplimiento(r.fechaCumplimiento),
+    },
+  )
+
+  return base
+}
 
 export function ExpedienteChecklist({
   checklist,
@@ -126,7 +140,7 @@ export function ExpedienteChecklist({
       )}
 
       <Table
-        columnas={columnas}
+        columnas={columnas(requisitos.some((r) => r.obligatorio !== undefined))}
         filas={requisitos}
         claveDe={(r) => r.checklistRequisitoId}
         vacio="El checklist no tiene requisitos."

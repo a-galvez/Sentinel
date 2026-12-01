@@ -50,9 +50,9 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactElemen
     }
   }, [])
 
-  // El interceptor avisa cuando el refresh falla.
+  // El interceptor (y request) avisan cuando la sesión deja de ser válida.
   useEffect(() => {
-    onSesionExpirada(() => {
+    return onSesionExpirada(() => {
       irAAnonimo()
       navigate('/login')
     })

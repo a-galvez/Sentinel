@@ -46,19 +46,24 @@ export function refrescarTokens(): Promise<void> {
 }
 
 type Callback = () => void
-let alExpirar: Callback | null = null
 
-export function onSesionExpirada(callback: () => void): void {
-  alExpirar = callback
+// Lista de suscriptores: varios consumidores (y StrictMode, que monta dos veces)
+// pueden registrar su callback sin pisarse entre sí.
+const alExpirar = new Set<Callback>()
+
+// Devuelve una función para desuscribirse (útil en el cleanup de un efecto).
+export function onSesionExpirada(callback: Callback): () => void {
+  alExpirar.add(callback)
+  return () => alExpirar.delete(callback)
 }
 
 export function notificarSesionExpirada(): void {
-  alExpirar?.()
+  for (const cb of alExpirar) cb()
 }
 
-// Solo para tests: olvida el refresh en curso y el callback.
+// Solo para tests: olvida el refresh en curso y los suscriptores.
 export function _resetSesionParaPruebas(): void {
   enCurso = null
-  alExpirar = null
+  alExpirar.clear()
   adapterPruebas = undefined
 }

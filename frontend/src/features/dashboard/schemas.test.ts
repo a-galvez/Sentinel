@@ -148,8 +148,17 @@ describe('expedienteSchema', () => {
     expect(expedienteSchema.safeParse(sin).success).toBe(true)
   })
 
-  it('rechaza un requisito sin obligatorio', () => {
-    const malo = {
+  it('acepta un registro sin tipo de documento', () => {
+    const sinTipo = {
+      ...expediente,
+      registro: { ...expediente.registro, tipoDocumento: null },
+    }
+
+    expect(expedienteSchema.safeParse(sinTipo).success).toBe(true)
+  })
+
+  it('acepta requisitos sin las columnas obligatorio', () => {
+    const sinObligatorio = {
       ...expediente,
       checklist: {
         ...expediente.checklist,
@@ -157,16 +166,9 @@ describe('expedienteSchema', () => {
       },
     }
 
-    expect(expedienteSchema.safeParse(malo).success).toBe(false)
-  })
-
-  it('rechaza un registro sin tipo de documento', () => {
-    const malo = {
-      ...expediente,
-      registro: { ...expediente.registro, tipoDocumento: null },
-    }
-
-    expect(expedienteSchema.safeParse(malo).success).toBe(false)
+    const parsed = expedienteSchema.safeParse(sinObligatorio)
+    expect(parsed.success).toBe(true)
+    expect(parsed.success && parsed.data.checklist?.requisitos[0].obligatorio).toBeUndefined()
   })
 
   it('rechaza generadoEn que no es fecha y hora ISO', () => {
