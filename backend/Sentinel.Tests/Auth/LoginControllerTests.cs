@@ -19,10 +19,10 @@ public class LoginControllerTests
     {
         var usuarios = new FakeUsuarioRepository();
         var controller = CrearController(usuarios);
-        usuarios.Usuarios.Add(Usuario("admin@demo.test", "clave-segura", activo: true));
+        usuarios.Usuarios.Add(Usuario("admin@demo.test", "Clave-Segura1", activo: true));
 
         var ex = await Assert.ThrowsAsync<UnauthorizedAppException>(
-            () => controller.Login(new("nadie@demo.test", "clave-segura"), default));
+            () => controller.Login(new("nadie@demo.test", "Clave-Segura1"), default));
 
         Assert.Equal("INVALID_CREDENTIALS", ex.Code);
         Assert.Equal("Correo o contraseña incorrectos", ex.Message);
@@ -33,10 +33,10 @@ public class LoginControllerTests
     {
         var usuarios = new FakeUsuarioRepository();
         var controller = CrearController(usuarios);
-        usuarios.Usuarios.Add(Usuario("admin@demo.test", "clave-segura", activo: true));
+        usuarios.Usuarios.Add(Usuario("admin@demo.test", "Clave-Segura1", activo: true));
 
         var ex = await Assert.ThrowsAsync<UnauthorizedAppException>(
-            () => controller.Login(new("admin@demo.test", "clave-equivocada"), default));
+            () => controller.Login(new("admin@demo.test", "Clave-Equivocada1"), default));
 
         Assert.Equal("INVALID_CREDENTIALS", ex.Code);
         Assert.Equal("Correo o contraseña incorrectos", ex.Message);
@@ -47,10 +47,10 @@ public class LoginControllerTests
     {
         var usuarios = new FakeUsuarioRepository();
         var controller = CrearController(usuarios);
-        usuarios.Usuarios.Add(Usuario("admin@demo.test", "clave-segura", activo: false));
+        usuarios.Usuarios.Add(Usuario("admin@demo.test", "Clave-Segura1", activo: false));
 
         var ex = await Assert.ThrowsAsync<UnauthorizedAppException>(
-            () => controller.Login(new("admin@demo.test", "clave-segura"), default));
+            () => controller.Login(new("admin@demo.test", "Clave-Segura1"), default));
 
         Assert.Equal("INVALID_CREDENTIALS", ex.Code);
         Assert.Equal("Correo o contraseña incorrectos", ex.Message);
@@ -62,9 +62,9 @@ public class LoginControllerTests
         var usuarios = new FakeUsuarioRepository();
         var uow = new FakeUnitOfWork();
         var controller = CrearController(usuarios, uow, new FakeTokenService("access-token", "refresh-token"));
-        usuarios.Usuarios.Add(Usuario("admin@demo.test", "clave-segura", activo: true));
+        usuarios.Usuarios.Add(Usuario("admin@demo.test", "Clave-Segura1", activo: true));
 
-        var result = await controller.Login(new("admin@demo.test", "clave-segura"), default);
+        var result = await controller.Login(new("admin@demo.test", "Clave-Segura1"), default);
         var response = RespuestaOk<SesionResponse>(result);
 
         Assert.Equal("access-token", response.Tokens.AccessToken);
@@ -82,12 +82,25 @@ public class LoginControllerTests
     {
         var usuarios = new FakeUsuarioRepository();
         var controller = CrearController(usuarios);
-        usuarios.Usuarios.Add(Usuario("admin@demo.test", "clave-segura", activo: true));
+        usuarios.Usuarios.Add(Usuario("admin@demo.test", "Clave-Segura1", activo: true));
 
-        var result = await controller.Login(new("  ADMIN@DEMO.TEST  ", "clave-segura"), default);
+        var result = await controller.Login(new("  ADMIN@DEMO.TEST  ", "Clave-Segura1"), default);
         var response = RespuestaOk<SesionResponse>(result);
 
         Assert.Equal("admin@demo.test", response.Usuario.Correo);
+    }
+
+    [Theory]
+    [InlineData("abcdef1!")] // sin mayúscula
+    [InlineData("Abcdefg!")] // sin número
+    [InlineData("Abcdefg1")] // sin carácter especial
+    [InlineData("Abc-1!")] // menos de 8 caracteres
+    public void Login_rechaza_contrasenas_debiles(string password)
+    {
+        var resultado = new LoginValidator().Validate(new LoginRequest("admin@demo.test", password));
+
+        Assert.False(resultado.IsValid);
+        Assert.Contains(resultado.Errors, e => e.PropertyName == "Password");
     }
 
     private static LoginController CrearController(
