@@ -12,7 +12,7 @@ type Props = {
   inicial?: Partial<EmisionForm>
   textoGuardar?: string
   onGuardar: (datos: EmisionForm) => Promise<void>
-  onCancelar: () => void
+  onCancelar?: () => void
 }
 
 const CAMPOS_FORMULARIO = ['numero', 'fechaEmision'] as const
@@ -65,9 +65,11 @@ export function FormularioEmision({
       </p>
       {errors.root && <p className="text-sm text-red-600">{errors.root.message}</p>}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancelar} disabled={isSubmitting}>
-          Cancelar
-        </Button>
+        {onCancelar && (
+          <Button type="button" variant="secondary" onClick={onCancelar} disabled={isSubmitting}>
+            Cancelar
+          </Button>
+        )}
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Guardando…' : textoGuardar}
         </Button>

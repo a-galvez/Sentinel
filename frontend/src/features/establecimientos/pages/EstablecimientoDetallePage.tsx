@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { navigate } from '@/app/router/types'
 import { ChecklistPanel } from '@/features/documento/ChecklistPanel'
 import { DocumentoPanel } from '@/features/documento/DocumentoPanel'
+import type { Documento } from '@/features/documento/schemas'
 import { Button } from '@/shared/ui/Button'
 import { Spinner } from '@/shared/ui/Spinner'
 import { obtenerEstablecimiento } from '../api'
@@ -15,10 +16,16 @@ export function EstablecimientoDetallePage({
   id: string
 }): ReactElement {
   const [confirmandoBaja, setConfirmandoBaja] = useState(false)
+  const [documentoEmitido, setDocumentoEmitido] = useState<Documento | null>(null)
   const { data, error, recargar } = useSolicitud(
     `establecimiento:${id}`,
     () => obtenerEstablecimiento(id),
   )
+
+  function alEmitir(documento: Documento) {
+    setDocumentoEmitido(documento)
+    recargar()
+  }
 
   if (error) {
     const noEncontrado = error.status === 404
@@ -138,8 +145,15 @@ export function EstablecimientoDetallePage({
           origen="licencia"
           id={data.establecimientoId}
           onCambio={recargar}
+          actualizacion={documentoEmitido ?? undefined}
         />
-        <ChecklistPanel key={data.licencia?.estado} origen="licencia" id={data.establecimientoId} soloLectura={data.licencia?.estado !== 'EnTramite'} />
+        <ChecklistPanel
+          key={data.licencia?.estado}
+          origen="licencia"
+          id={data.establecimientoId}
+          soloLectura={data.licencia?.estado !== 'EnTramite'}
+          onEmision={alEmitir}
+        />
       </section>
     </section>
   )

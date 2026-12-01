@@ -23,6 +23,7 @@ type Props = {
   origen: DocumentoOrigen
   id: string
   onCambio?: () => void
+  actualizacion?: Documento
 }
 
 type ModalAbierto = 'emision' | 'verificacion' | 'sin-documento' | 'baja'
@@ -32,7 +33,7 @@ type CambioLocal = {
   aviso?: string
 }
 
-export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
+export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): ReactElement {
   const url = urlDocumento(origen, id)
   const { data, loading, error, reload } = useFetch<Documento>(url, documentoSchema)
   const [cambio, setCambio] = useState<CambioLocal | null>(null)
@@ -41,7 +42,7 @@ export function DocumentoPanel({ origen, id, onCambio }: Props): ReactElement {
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
 
   const local = cambio?.url === url ? cambio : null
-  const documento = local?.documento ?? data
+  const documento = local?.documento ?? actualizacion ?? data
   const aviso = local?.aviso ?? null
   const titulo = origen === 'registro' ? 'Registro sanitario' : 'Licencia sanitaria'
   const entidad = origen === 'registro' ? 'producto' : 'establecimiento'
