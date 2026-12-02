@@ -133,7 +133,7 @@ describe('ExpedientePage', () => {
     expect(screen.getByText(/Generado el 23\/11\/2026 09:30/)).toBeInTheDocument()
     expect(screen.getByText('1 de 6 · 16.7 %')).toBeInTheDocument()
     expect(screen.getByText(/Origen: Registro/)).toBeInTheDocument()
-    expect(screen.getByText('Documento bloqueado')).toBeInTheDocument()
+    expect(screen.queryByText('Documento bloqueado')).not.toBeInTheDocument()
 
     // Encabezado de la tabla + 1 requisito del fixture.
     expect(screen.getAllByRole('row')).toHaveLength(2)

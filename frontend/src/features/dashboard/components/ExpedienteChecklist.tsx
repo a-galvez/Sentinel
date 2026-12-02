@@ -38,10 +38,6 @@ function fechaCumplimiento(fecha: string | null): string {
   return fecha ? formatearFechaHora(fecha) : '—'
 }
 
-function codigoFaltante(nombre: string, codigo: string | undefined): string {
-  return codigo ? `${nombre} (${codigo})` : nombre
-}
-
 function columnas(): ColumnaTabla<RequisitoExpediente>[] {
   const base: ColumnaTabla<RequisitoExpediente>[] = [
     { clave: 'orden', titulo: '#', render: (r) => r.orden, className: 'w-10 tabular-nums' },
@@ -86,7 +82,7 @@ export function ExpedienteChecklist({
 }: {
   checklist: ChecklistExpediente
 }): ReactElement {
-  const { avance, bloqueo, requisitos } = checklist
+  const { avance, requisitos } = checklist
   const porcentaje = Math.min(100, Math.max(0, avance.porcentaje))
 
   return (
@@ -119,26 +115,6 @@ export function ExpedienteChecklist({
           style={{ width: `${porcentaje}%` }}
         />
       </div>
-
-      {bloqueo.bloqueado ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
-          <p className="font-semibold">Documento bloqueado</p>
-          <p className="mt-1">
-            Falta una licencia emitida y no vencida de:
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {bloqueo.faltantes.map((faltante) => (
-              <li key={faltante.codigo || faltante.tipoDocumentoId}>
-                {codigoFaltante(faltante.nombre, faltante.codigo)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800">
-          Sin bloqueos: las dependencias están emitidas y no vencidas.
-        </p>
-      )}
 
       <Table
         columnas={columnas()}
