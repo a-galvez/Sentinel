@@ -66,7 +66,7 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
       const noEncontrado = error.status === 404
       return (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-ink-soft">
             {noEncontrado
               ? 'El producto no existe o fue dado de baja.'
               : error.message}
@@ -74,7 +74,7 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
           <div className="flex gap-2">
             <a
               href="#/productos"
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50"
             >
               Volver a productos
             </a>
@@ -100,26 +100,31 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <a href="#/productos" className="text-sm font-medium text-teal-700 hover:underline">
+        <a
+          href="#/productos"
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+        >
           ← Volver a productos
         </a>
         <a
           href={`#/productos/${id}/expediente`}
-          className="text-sm font-medium text-teal-700 hover:underline"
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
           Ver expediente
         </a>
       </div>
 
-      <header className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
         <div className="min-w-[220px] flex-1">
-          <h1 className="text-xl font-semibold text-slate-800">{data.nombre}</h1>
-          <p className="text-sm text-slate-500">Categoría: {data.categoria.nombre}</p>
-          <div className="mt-2">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            {data.nombre}
+          </h1>
+          <p className="mt-0.5 text-sm text-ink-soft">Categoría: {data.categoria.nombre}</p>
+          <div className="mt-3">
             {registro ? (
               <EstadoBadge estado={registro.estado} />
             ) : (
-              <span className="text-xs text-slate-500">Sin registro sanitario</span>
+              <span className="text-xs text-ink-soft">Sin registro sanitario</span>
             )}
           </div>
         </div>
@@ -145,17 +150,19 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
       {aviso && (
         <p
           role="status"
-          className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800"
+          className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"
         >
           {aviso}
         </p>
       )}
 
-      {loading && !editando && <p className="text-xs text-slate-500">Actualizando…</p>}
+      {loading && !editando && <p className="text-xs text-ink-soft">Actualizando…</p>}
 
       {editando && (
-        <section className="rounded-md border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 text-base font-semibold text-slate-800">Editar producto</h2>
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-card">
+          <h2 className="mb-3 font-display text-base font-semibold tracking-tight text-ink">
+            Editar producto
+          </h2>
           <FormularioEditarProducto
             nombreInicial={data.nombre}
             onGuardar={guardarNombre}
@@ -166,7 +173,9 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
 
       {registro && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-ink">
+            Documento y checklist
+          </h2>
           <DocumentoPanel
             origen="registro"
             id={id}
@@ -190,7 +199,7 @@ export function ProductoDetallePage({ id }: { id: string }): ReactElement {
           if (!eliminando) setModalBaja(false)
         }}
       >
-        <p className="text-sm text-slate-700">
+        <p className="text-sm leading-6 text-ink-soft">
           El producto dejará de aparecer en listas, alertas y dashboard. Sus datos no se
           borran.
         </p>

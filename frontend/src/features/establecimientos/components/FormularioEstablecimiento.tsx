@@ -73,11 +73,11 @@ export function FormularioEstablecimiento({
       onSubmit={enviar}
       noValidate
       aria-labelledby="titulo-nuevo-establecimiento"
-      className="flex w-full flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
+      className="flex w-full flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6"
     >
       <h2
         id="titulo-nuevo-establecimiento"
-        className="text-lg font-semibold text-slate-800"
+        className="font-display text-lg font-semibold tracking-tight text-ink"
       >
         Nuevo establecimiento
       </h2>
@@ -113,9 +113,9 @@ export function FormularioEstablecimiento({
       {errorTipos && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-md border border-slate-200 border-l-4 border-l-red-400 bg-white p-3 text-sm text-slate-600"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 border-l-4 border-l-red-400 bg-red-50/60 p-3 text-sm text-ink-soft"
         >
-          <p className="font-medium text-red-700">
+          <p className="font-semibold text-red-700">
             No se pudieron cargar los tipos de establecimiento.
           </p>
           <Button type="button" variant="secondary" onClick={recargarTipos}>

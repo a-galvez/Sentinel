@@ -34,16 +34,16 @@ export function EstablecimientoDetallePage({
       <section className="flex flex-col gap-4">
         <a
           href="#/establecimientos"
-          className="text-sm font-medium text-teal-700 hover:underline"
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
           ← Volver a establecimientos
         </a>
 
         <div
           role="alert"
-          className="rounded-md border border-slate-200 border-l-4 border-l-red-400 bg-white p-4 text-sm text-slate-600"
+          className="rounded-2xl border border-red-200 border-l-4 border-l-red-400 bg-red-50/60 p-4 text-sm text-ink-soft"
         >
-          <p className="font-medium text-red-700">
+          <p className="font-semibold text-red-700">
             {noEncontrado
               ? 'Establecimiento no encontrado'
               : 'No se pudo cargar el establecimiento'}
@@ -81,15 +81,17 @@ export function EstablecimientoDetallePage({
       <div className="flex flex-col gap-2">
         <a
           href="#/establecimientos"
-          className="text-sm font-medium text-teal-700 hover:underline"
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
           ← Volver a establecimientos
         </a>
 
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-white p-5 shadow-card">
           <div>
-            <h1 className="text-xl font-semibold text-slate-800">{data.nombre}</h1>
-            <p className="text-sm text-slate-500">{data.tipo.nombre}</p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+              {data.nombre}
+            </h1>
+            <p className="mt-0.5 text-sm text-ink-soft">{data.tipo.nombre}</p>
           </div>
 
           {!confirmandoBaja && (
@@ -116,22 +118,22 @@ export function EstablecimientoDetallePage({
       <section aria-labelledby="datos-generales" className="flex flex-col gap-3">
         <h2
           id="datos-generales"
-          className="text-lg font-semibold text-slate-800"
+          className="font-display text-lg font-semibold tracking-tight text-ink"
         >
           Datos generales
         </h2>
-        <dl className="grid gap-4 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-2">
+        <dl className="grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft/80">
               Tipo
             </dt>
-            <dd className="mt-0.5 text-sm text-slate-800">{data.tipo.nombre}</dd>
+            <dd className="mt-0.5 text-sm text-ink">{data.tipo.nombre}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft/80">
               Ubicación
             </dt>
-            <dd className="mt-0.5 text-sm text-slate-800">{data.ubicacion}</dd>
+            <dd className="mt-0.5 text-sm text-ink">{data.ubicacion}</dd>
           </div>
         </dl>
       </section>
@@ -140,7 +142,9 @@ export function EstablecimientoDetallePage({
         aria-label="Documento y checklist de la licencia"
         className="flex flex-col gap-3"
       >
-        <h2 className="text-base font-semibold text-slate-800">Documento y checklist</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-ink">
+          Documento y checklist
+        </h2>
         <DocumentoPanel
           origen="licencia"
           id={data.establecimientoId}

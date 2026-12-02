@@ -54,13 +54,16 @@ export function EstablecimientosPage(): ReactElement {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-800">
+    <section className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+            Red de locales
+          </p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Establecimientos
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-soft">
             Locales de tu empresa y el estado de su licencia sanitaria.
           </p>
         </div>
@@ -93,9 +96,9 @@ export function EstablecimientosPage(): ReactElement {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-slate-200 border-l-4 border-l-red-400 bg-white p-4 text-sm text-slate-600"
+          className="rounded-2xl border border-red-200 border-l-4 border-l-red-400 bg-red-50/60 p-4 text-sm text-ink-soft"
         >
-          <p className="font-medium text-red-700">{error.message}</p>
+          <p className="font-semibold text-red-700">{error.message}</p>
           <Button
             type="button"
             variant="secondary"
@@ -116,18 +119,18 @@ export function EstablecimientosPage(): ReactElement {
       {!error && data && (
         <>
           {loading && (
-            <p className="text-sm text-slate-500" aria-live="polite">
+            <p className="text-sm text-ink-soft" aria-live="polite">
               Actualizando…
             </p>
           )}
 
           <div aria-busy={loading}>
             {data.items.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-                <p className="font-medium text-slate-700">
+              <div className="rounded-2xl border border-dashed border-line bg-white p-10 text-center">
+                <p className="font-semibold text-ink">
                   No hay establecimientos que coincidan.
                 </p>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-ink-soft">
                   Ajusta los filtros o registra un nuevo establecimiento.
                 </p>
               </div>
@@ -161,13 +164,13 @@ function AvisoCreado({
   return (
     <div
       role="status"
-      className={`rounded-md border border-slate-200 border-l-4 bg-white p-4 text-sm text-slate-600 ${
-        conAdvertencia ? 'border-l-amber-400' : 'border-l-green-500'
+      className={`rounded-2xl border border-line border-l-4 bg-white p-4 text-sm text-ink-soft shadow-soft ${
+        conAdvertencia ? 'border-l-amber-400' : 'border-l-brand-500'
       }`}
     >
       <p
-        className={`font-medium ${
-          conAdvertencia ? 'text-amber-700' : 'text-green-700'
+        className={`font-semibold ${
+          conAdvertencia ? 'text-amber-700' : 'text-brand-700'
         }`}
       >
         {conAdvertencia
@@ -187,14 +190,14 @@ function AvisoCreado({
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <a
           href={`#/establecimientos/${establecimiento.establecimientoId}`}
-          className="font-medium underline"
+          className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
         >
           Ver detalle
         </a>
         <button
           type="button"
           onClick={onCerrar}
-          className="font-medium underline"
+          className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
         >
           Cerrar
         </button>

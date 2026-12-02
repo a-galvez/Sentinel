@@ -62,7 +62,7 @@ export function FiltrosListado({
   return (
     <form
       onSubmit={aplicar}
-      className="flex flex-wrap items-end gap-3 rounded-md border border-slate-200 bg-white p-3"
+      className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft"
     >
       <div className="min-w-55 flex-1">
         <Input

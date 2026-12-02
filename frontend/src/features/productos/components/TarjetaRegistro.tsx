@@ -8,8 +8,8 @@ type Props = { registro: RegistroSanitario | null }
 export function TarjetaRegistro({ registro }: Props): ReactElement {
   if (!registro) {
     return (
-      <section className="rounded-md border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">
-        <p className="font-medium text-slate-800">Sin registro sanitario</p>
+      <section className="rounded-2xl border border-dashed border-line bg-white p-5 text-sm text-ink-soft">
+        <p className="font-semibold text-ink">Sin registro sanitario</p>
         <p>
           Este producto se guardó sin registro porque no existe una regla que aplique a su
           categoría.
@@ -21,13 +21,15 @@ export function TarjetaRegistro({ registro }: Props): ReactElement {
   const documento = registro.tipoDocumento
 
   return (
-    <section className="rounded-md border border-slate-200 bg-white p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-slate-800">Registro sanitario</h2>
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-card">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-base font-semibold tracking-tight text-ink">
+          Registro sanitario
+        </h2>
         <EstadoBadge estado={registro.estado} />
       </div>
 
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-3.5 text-sm sm:grid-cols-2">
         <Dato
           etiqueta="Documento"
           valor={documento ? `${documento.nombre} (${documento.codigo})` : '—'}
@@ -59,8 +61,10 @@ export function TarjetaRegistro({ registro }: Props): ReactElement {
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }): ReactElement {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-slate-500">{etiqueta}</dt>
-      <dd className="text-slate-800">{valor}</dd>
+      <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft/80">
+        {etiqueta}
+      </dt>
+      <dd className="mt-0.5 text-ink">{valor}</dd>
     </div>
   )
 }

@@ -11,8 +11,6 @@ import { checklistSchema } from './schemas'
 import type { Checklist, Documento, DocumentoOrigen, EmisionForm, RequisitoChecklist } from './schemas'
 import { FormularioEmision } from './FormularioEmision'
 
-const SHADOW = 'shadow-[shadow:rgba(50,50,93,0.25)_0px_6px_12px_-2px,rgba(0,0,0,0.3)_0px_3px_7px_-3px]'
-
 export function ChecklistPanel({
   origen,
   id,
@@ -32,8 +30,8 @@ export function ChecklistPanel({
   if (!data) {
     if (error) {
       return (
-        <div className={`rounded-lg bg-white p-5 ${SHADOW}`}>
-          <p className="text-sm text-slate-700">
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+          <p className="text-sm text-ink-soft">
             {error.status === 404 ? 'Este documento no tiene checklist.' : error.message}
           </p>
           {error.status !== 404 && (
@@ -45,7 +43,13 @@ export function ChecklistPanel({
       )
     }
 
-    if (loading) return <div className={`rounded-lg bg-white p-5 ${SHADOW}`}><Spinner /></div>
+    if (loading) {
+      return (
+        <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
+          <Spinner />
+        </div>
+      )
+    }
 
     return <div />
   }
@@ -86,8 +90,8 @@ export function ChecklistPanel({
       titulo: 'Requisito',
       render: (r) => (
         <div>
-          <p className="font-medium text-slate-800">{r.descripcion}</p>
-          <p className="text-xs text-slate-500">
+          <p className="font-semibold text-ink">{r.descripcion}</p>
+          <p className="text-xs text-ink-soft">
             {r.tipoRequisito === 'Accion' ? 'Acción' : r.tipoRequisito}
           </p>
         </div>
@@ -97,10 +101,10 @@ export function ChecklistPanel({
       clave: 'estado',
       titulo: 'Estado',
       render: (r) => (
-        <label className="flex items-center gap-2 text-sm text-slate-700">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-teal-700"
+            className="h-4 w-4 accent-brand-600"
             checked={r.estado === 'Cumplido'}
             disabled={lectura || guardando === r.checklistRequisitoId}
             onChange={() => void cambiarEstado(r)}
@@ -112,34 +116,39 @@ export function ChecklistPanel({
   ]
 
   return (
-    <section className={`flex flex-col gap-4 rounded-lg bg-white p-5 ${SHADOW}`}>
+    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-slate-800">Checklist</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="font-display text-base font-semibold tracking-tight text-ink">
+            Checklist
+          </h2>
+          <p className="text-sm text-ink-soft">
             {tipoDocumento.nombre} ({tipoDocumento.codigo}) · Origen: {data.origen}
           </p>
         </div>
-        <p className="text-sm font-medium text-slate-700">
+        <p className="rounded-full bg-brand-50 px-2.5 py-1 text-sm font-medium text-brand-700">
           {avance.cumplidos} de {avance.total} · {avance.porcentaje} %
         </p>
       </div>
 
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+        className="h-2 w-full overflow-hidden rounded-full bg-brand-50"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={avance.porcentaje}
         aria-label="Avance del checklist"
       >
-        <div className="h-full rounded-full bg-teal-700" style={{ width: `${Math.min(100, Math.max(0, avance.porcentaje))}%` }} />
+        <div
+          className="h-full rounded-full bg-brand-600 transition-[width] duration-300"
+          style={{ width: `${Math.min(100, Math.max(0, avance.porcentaje))}%` }}
+        />
       </div>
 
       {/* TODO(P4): el aviso de bloqueo se mostrará cuando se integre `bloqueo.faltantes`. */}
       {completo && !lectura && (
-        <div className="rounded-md border border-green-200 bg-green-50 p-3">
-          <p className="mb-3 text-sm text-green-900">
+        <div className="rounded-xl border border-brand-200 bg-brand-50 p-3.5">
+          <p className="mb-3 text-sm text-brand-800">
             Requisitos cumplidos. Registra la emisión cuando ARSA entregue el documento.
           </p>
           <FormularioEmision textoGuardar="Registrar emisión" onGuardar={guardarEmision} />
@@ -147,7 +156,7 @@ export function ChecklistPanel({
       )}
 
       {lectura && (
-        <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <p className="rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
           El documento ya fue emitido: el checklist es de solo lectura.
         </p>
       )}

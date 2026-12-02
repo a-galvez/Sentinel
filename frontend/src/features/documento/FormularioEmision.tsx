@@ -60,7 +60,7 @@ export function FormularioEmision({
         error={errors.fechaEmision?.message}
         {...register('fechaEmision')}
       />
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-soft">
         El vencimiento se calcula automáticamente con la vigencia del documento.
       </p>
       {errors.root && <p className="text-sm text-red-600">{errors.root.message}</p>}
