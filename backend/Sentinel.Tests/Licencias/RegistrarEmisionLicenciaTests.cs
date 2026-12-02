@@ -27,8 +27,8 @@ public class RegistrarEmisionLicenciaTests : LicenciasTestBase
 
     [Theory]
     [InlineData(0, EstadoVencimiento.Vigente)]
-    [InlineData(-11, EstadoVencimiento.PorVencer)]
-    [InlineData(-24, EstadoVencimiento.Vencido)]
+    [InlineData(-23, EstadoVencimiento.PorVencer)]
+    [InlineData(-25, EstadoVencimiento.Vencido)]
     public async Task Emision_actualiza_el_estado_guardado(
         int mesesAtras, EstadoVencimiento esperado)
     {
@@ -69,7 +69,7 @@ public class RegistrarEmisionLicenciaTests : LicenciasTestBase
 
         Assert.Equal("LS-001", dto.Numero);
         Assert.Equal(Hoy, dto.FechaEmision);
-        Assert.Equal(Hoy.AddMonths(12), dto.FechaVencimiento);
+        Assert.Equal(Hoy.AddMonths(24), dto.FechaVencimiento);
         Assert.Equal("Vigente", dto.Estado);
         Assert.False(dto.RequiereVerificacion);
         Assert.False(dto.TieneChecklist);
@@ -127,7 +127,7 @@ public class RegistrarEmisionLicenciaTests : LicenciasTestBase
 
         Assert.Equal("LS-CORREGIDA", dto.Numero);
         Assert.Equal(Hoy, dto.FechaEmision);
-        Assert.Equal(Hoy.AddMonths(12), dto.FechaVencimiento);
+        Assert.Equal(Hoy.AddMonths(24), dto.FechaVencimiento);
         Assert.Equal("Vigente", dto.Estado);
     }
 

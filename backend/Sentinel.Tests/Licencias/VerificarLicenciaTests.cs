@@ -57,8 +57,8 @@ public class VerificarLicenciaTests : LicenciasTestBase
         Assert.Equal("Vigente", dto.Estado);
         Assert.Equal("LS-001", dto.Numero);
         Assert.Equal(Hoy, dto.FechaEmision);
-        Assert.Equal(Hoy.AddMonths(12), dto.FechaVencimiento);
-        Assert.Equal(Hoy.AddMonths(12).DayNumber - Hoy.DayNumber, dto.DiasParaVencer);
+        Assert.Equal(Hoy.AddMonths(24), dto.FechaVencimiento);
+        Assert.Equal(Hoy.AddMonths(24).DayNumber - Hoy.DayNumber, dto.DiasParaVencer);
         Assert.False(dto.RequiereVerificacion);
         Assert.False(dto.TieneChecklist);
 
@@ -91,7 +91,8 @@ public class VerificarLicenciaTests : LicenciasTestBase
             .Where(c => c.LicenciaSanitariaId == licencia.LicenciaSanitariaId)
             .ToListAsync();
 
-        Assert.Equal(5, filas.Count);
+        Assert.Equal(9, filas.Count);
+        Assert.Equal(Enumerable.Range(1, 9), filas.OrderBy(f => f.Orden).Select(f => f.Orden));
         Assert.All(filas, fila =>
         {
             Assert.Equal(EmpresaId, fila.EmpresaId);
@@ -119,8 +120,8 @@ public class VerificarLicenciaTests : LicenciasTestBase
 
     [Theory]
     [InlineData(0, "Vigente")]
-    [InlineData(-11, "PorVencer")]
-    [InlineData(-24, "Vencido")]
+    [InlineData(-23, "PorVencer")]
+    [InlineData(-25, "Vencido")]
     public async Task Verificar_calcula_el_estado_segun_la_fecha_de_emision(
         int mesesAtras, string esperado)
     {

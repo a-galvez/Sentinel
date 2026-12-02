@@ -42,11 +42,7 @@ function codigoFaltante(nombre: string, codigo: string | undefined): string {
   return codigo ? `${nombre} (${codigo})` : nombre
 }
 
-// `obligatorio` puede faltar en la respuesta (el backend aún no lo envía):
-// si ningún requisito lo trae, no se muestra la columna.
-function columnas(
-  conObligatorio: boolean,
-): ColumnaTabla<RequisitoExpediente>[] {
+function columnas(): ColumnaTabla<RequisitoExpediente>[] {
   const base: ColumnaTabla<RequisitoExpediente>[] = [
     { clave: 'orden', titulo: '#', render: (r) => r.orden, className: 'w-10 tabular-nums' },
     {
@@ -61,13 +57,11 @@ function columnas(
     { clave: 'tipo', titulo: 'Tipo', render: (r) => TIPO_REQUISITO[r.tipoRequisito] },
   ]
 
-  if (conObligatorio) {
-    base.push({
-      clave: 'obligatorio',
-      titulo: 'Obligatorio',
-      render: (r) => (r.obligatorio ? 'Sí' : 'No'),
-    })
-  }
+  base.push({
+    clave: 'obligatorio',
+    titulo: 'Obligatorio',
+    render: (r) => (r.obligatorio ? 'Sí' : 'No'),
+  })
 
   base.push(
     { clave: 'estado', titulo: 'Estado', render: (r) => <EstadoRequisito estado={r.estado} /> },
@@ -147,7 +141,7 @@ export function ExpedienteChecklist({
       )}
 
       <Table
-        columnas={columnas(requisitos.some((r) => r.obligatorio !== undefined))}
+        columnas={columnas()}
         filas={requisitos}
         claveDe={(r) => r.checklistRequisitoId}
         vacio="El checklist no tiene requisitos."

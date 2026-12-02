@@ -58,6 +58,7 @@ export const checklistSchema = z.looseObject({
       requisitoId: entero,
       descripcion: z.string(),
       tipoRequisito: z.enum(['Documento', 'Dato', 'Accion']),
+      obligatorio: z.boolean(),
       orden: entero,
       estado: z.enum(['Pendiente', 'Cumplido']),
     }),

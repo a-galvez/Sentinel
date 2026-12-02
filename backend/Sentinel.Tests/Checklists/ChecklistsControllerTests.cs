@@ -85,6 +85,47 @@ public class ChecklistsControllerTests
     }
 
     [Fact]
+    public async Task Actualizar_documento_emitido_devuelve_409()
+    {
+        await using var db = await CrearBaseAsync();
+        var fila = await SembrarRequisitoAsync(
+            db, estadoLicencia: EstadoVencimiento.Vigente);
+
+        var result = await CrearController(db).ActualizarChecklistRequisito(
+            fila.ChecklistRequisitoId,
+            new ActualizarChecklistRequisitoRequestDto { Estado = EstadoRequisito.Cumplido });
+
+        var conflict = Assert.IsType<ConflictObjectResult>(result);
+        Assert.Equal(409, conflict.StatusCode);
+    }
+
+    [Fact]
+    public async Task Actualizar_documento_dado_de_baja_devuelve_404()
+    {
+        await using var db = await CrearBaseAsync();
+        var fila = await SembrarRequisitoAsync(db, licenciaDadaDeBaja: true);
+
+        var result = await CrearController(db).ActualizarChecklistRequisito(
+            fila.ChecklistRequisitoId,
+            new ActualizarChecklistRequisitoRequestDto { Estado = EstadoRequisito.Cumplido });
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task Actualizar_fila_sin_padre_devuelve_404()
+    {
+        await using var db = await CrearBaseAsync();
+        var fila = await SembrarRequisitoAsync(db, sinPadre: true);
+
+        var result = await CrearController(db).ActualizarChecklistRequisito(
+            fila.ChecklistRequisitoId,
+            new ActualizarChecklistRequisitoRequestDto { Estado = EstadoRequisito.Cumplido });
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
     public async Task Actualizar_sin_estado_devuelve_400()
     {
         await using var db = await CrearBaseAsync();
@@ -126,15 +167,46 @@ public class ChecklistsControllerTests
         AppDbContext db,
         Guid? empresaId = null,
         EstadoRequisito estado = EstadoRequisito.Pendiente,
-        DateTime? fechaCumplimiento = null)
+        DateTime? fechaCumplimiento = null,
+        EstadoVencimiento estadoLicencia = EstadoVencimiento.EnTramite,
+        bool licenciaDadaDeBaja = false,
+        bool sinPadre = false)
     {
+        var empresa = empresaId ?? _empresaId;
+        Guid? licenciaId = null;
+
+        if (!sinPadre)
+        {
+            var establecimiento = new Establecimiento
+            {
+                EstablecimientoId = Guid.NewGuid(),
+                EmpresaId = empresa,
+                TipoEstablecimientoId = CatalogoIds.TiposEstablecimiento.Farmacia,
+                Nombre = "Farmacia Demo",
+                Ubicacion = "Tegucigalpa"
+            };
+            db.Establecimientos.Add(establecimiento);
+
+            var licencia = new LicenciaSanitaria
+            {
+                LicenciaSanitariaId = Guid.NewGuid(),
+                EstablecimientoId = establecimiento.EstablecimientoId,
+                EmpresaId = empresa,
+                TipoDocumentoId = null,
+                Estado = estadoLicencia,
+                DadoDeBaja = licenciaDadaDeBaja
+            };
+            db.Licencias.Add(licencia);
+            licenciaId = licencia.LicenciaSanitariaId;
+        }
+
         var fila = new ChecklistRequisito
         {
             ChecklistRequisitoId = Guid.NewGuid(),
-            EmpresaId = empresaId ?? _empresaId,
+            EmpresaId = empresa,
             RequisitoId = CatalogoIds.Requisitos.SolicitudArsa,
             TipoTramiteId = CatalogoIds.TiposTramite.AltaEstablecimiento,
-            LicenciaSanitariaId = Guid.NewGuid(),
+            LicenciaSanitariaId = licenciaId,
             Estado = estado,
             FechaCumplimiento = fechaCumplimiento,
             Orden = 1

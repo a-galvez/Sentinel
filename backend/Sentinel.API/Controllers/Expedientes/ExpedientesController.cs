@@ -10,6 +10,7 @@ using Sentinel.Application.Features.Expedientes.DTOs;
 using Sentinel.Application.Features.Productos.DTOs;
 using Sentinel.Application.Features.Productos.Mappers;
 using Sentinel.Application.Features.TiposDocumento;
+using Sentinel.Domain.Constantes;
 using Sentinel.Domain.Entities;
 
 namespace Sentinel.API.Controllers.Expedientes;
@@ -111,6 +112,11 @@ public sealed class ExpedientesController(
             documentos,
             ct);
 
+        var obligatorios = await documentos.ObligatoriosDeDocumentoAsync(
+            tipoDocumentoId,
+            CatalogoIds.TiposTramite.AltaProducto,
+            ct);
+
         return new ChecklistDto
         {
             Origen = "Registro",
@@ -122,7 +128,7 @@ public sealed class ExpedientesController(
                 Bloqueado = faltantes.Count > 0,
                 Faltantes = faltantes
             },
-            Requisitos = ChecklistMapper.Requisitos(filas, responsables)
+            Requisitos = ChecklistMapper.Requisitos(filas, responsables, obligatorios)
         };
     }
 }

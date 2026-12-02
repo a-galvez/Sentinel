@@ -99,9 +99,7 @@ export const requisitoChecklistSchema = z.looseObject({
   requisitoId: entero,
   descripcion: z.string(),
   tipoRequisito: z.enum(['Documento', 'Dato', 'Accion']),
-  // `obligatorio` está en el contrato pero el backend aún no lo serializa
-  // (RequisitoChecklistDto no lo expone). Opcional para no romper el parseo.
-  obligatorio: z.boolean().optional(),
+  obligatorio: z.boolean(),
   orden: entero,
   estado: z.enum(['Pendiente', 'Cumplido']),
   responsable: z
@@ -143,11 +141,7 @@ export type Expediente = z.infer<typeof expedienteSchema>
 export type RegistroSanitarioExpediente = z.infer<typeof registroSanitarioSchema>
 export type ChecklistExpediente = z.infer<typeof checklistSchema>
 export type RequisitoExpediente = z.infer<typeof requisitoChecklistSchema>
-// `obligatorio` es opcional hasta que el backend lo exponga; el tipo fija `boolean`
-// para que los consumidores no arrastren `undefined`.
-export type RequisitoChecklist = Omit<RequisitoExpediente, 'obligatorio'> & {
-  obligatorio: boolean
-}
+export type RequisitoChecklist = RequisitoExpediente
 export type Avance = z.infer<typeof avanceSchema>
 export type Bloqueo = z.infer<typeof bloqueoSchema>
 export type TipoDocumentoResumen = z.infer<typeof tipoDocumentoResumenSchema>

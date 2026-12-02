@@ -65,6 +65,11 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository
             .Where(d => d.TipoDocumentoId == tipoDocumentoId && d.TipoTramiteId == tipoTramiteId)
             .ToDictionaryAsync(d => d.RequisitoId, d => d.Orden, ct);
 
+    public Task<Dictionary<int, bool>> ObligatoriosDeDocumentoAsync(int tipoDocumentoId, int tipoTramiteId, CancellationToken ct)
+        => db.DocumentosRequisito
+            .Where(d => d.TipoDocumentoId == tipoDocumentoId && d.TipoTramiteId == tipoTramiteId)
+            .ToDictionaryAsync(d => d.RequisitoId, d => d.Obligatorio, ct);
+
     public void AgregarDocumentoRequisito(DocumentoRequisito entidad) => db.DocumentosRequisito.Add(entidad);
 
     // ---------- DocumentoDependencia ----------
