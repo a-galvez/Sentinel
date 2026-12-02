@@ -16,7 +16,7 @@ export function TablaProductos({ productos }: Props): ReactElement {
       render: (producto) => (
         <a
           href={`#/productos/${producto.productoId}`}
-          className="font-medium text-teal-700 hover:underline"
+          className="font-semibold text-brand-700 transition-colors hover:text-brand-800 hover:underline"
         >
           {producto.nombre}
         </a>
@@ -34,7 +34,7 @@ export function TablaProductos({ productos }: Props): ReactElement {
         producto.registro ? (
           <EstadoBadge estado={producto.registro.estado} />
         ) : (
-          <span className="text-xs text-slate-500">Sin registro</span>
+          <span className="text-xs text-ink-soft">Sin registro</span>
         ),
     },
     {

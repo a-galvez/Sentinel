@@ -22,10 +22,10 @@ function Dato({
 }): ReactElement {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+      <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft/80">
         {etiqueta}
       </dt>
-      <dd className="mt-0.5 text-sm text-slate-800">{children}</dd>
+      <dd className="mt-0.5 text-sm text-ink">{children}</dd>
     </div>
   )
 }
@@ -37,9 +37,9 @@ export function ResumenLicencia({
 }): ReactElement {
   if (!licencia) {
     return (
-      <div className="rounded-md border border-dashed border-slate-300 bg-white p-4">
-        <p className="font-medium text-slate-700">Sin licencia sanitaria</p>
-        <p className="mt-1 text-sm text-slate-500">
+      <div className="rounded-2xl border border-dashed border-line bg-white p-5">
+        <p className="font-semibold text-ink">Sin licencia sanitaria</p>
+        <p className="mt-1 text-sm text-ink-soft">
           No se asignó una licencia a este establecimiento porque ninguna regla aplicó.
         </p>
       </div>
@@ -49,15 +49,15 @@ export function ResumenLicencia({
   const { tipoDocumento } = licencia
 
   return (
-    <div className="flex flex-col gap-4 rounded-md border border-slate-200 bg-white p-4">
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <EstadoBadge estado={licencia.estado} />
-        <p className="font-medium text-slate-800">{tipoDocumento.nombre}</p>
-        <span className="text-xs text-slate-500">({tipoDocumento.codigo})</span>
+        <p className="font-semibold text-ink">{tipoDocumento.nombre}</p>
+        <span className="text-xs text-ink-soft">({tipoDocumento.codigo})</span>
       </div>
 
       {tipoDocumento.autoridadEmisora && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-soft">
           Autoridad emisora: {tipoDocumento.autoridadEmisora}
         </p>
       )}
@@ -82,7 +82,7 @@ export function ResumenLicencia({
       </dl>
 
       {licencia.requiereVerificacion && (
-        <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
+        <p className="rounded-xl bg-paper p-3.5 text-sm text-ink-soft">
           La licencia está sin verificar. En el panel de documento puedes indicar si
           ya la tienes.
         </p>

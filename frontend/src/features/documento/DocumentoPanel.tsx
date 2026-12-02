@@ -103,7 +103,7 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
   if (!documento) {
     if (loading) {
       return (
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white p-5 shadow-card">
           <Spinner />
         </section>
       )
@@ -117,7 +117,7 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
       )
     }
     return (
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-2xl border border-line bg-white p-5 shadow-card">
         <p className="text-sm text-red-600">
           {error?.message ?? 'No se pudo cargar el documento.'}
         </p>
@@ -152,11 +152,11 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
   ]
 
   return (
-    <section className="flex flex-col rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-100 p-5">
+    <section className="flex flex-col rounded-2xl border border-line bg-white shadow-card">
+      <div className="border-b border-line/80 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="border-l-4 border-teal-700 pl-3 text-lg font-semibold text-slate-800">
+            <h2 className="border-l-4 border-brand-600 pl-3 font-display text-lg font-semibold tracking-tight text-ink">
               {titulo}
             </h2>
           </div>
@@ -173,16 +173,16 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
       {aviso && (
         <p
           role="status"
-          className="mx-5 mb-5 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800"
+          className="mx-5 mb-5 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800"
         >
           {aviso}
         </p>
       )}
 
-      <div className="flex flex-col gap-4 border-t border-slate-100 p-5">
+      <div className="flex flex-col gap-4 border-t border-line/80 p-5">
         {verificando && (
-          <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            <p className="font-medium">¿El {entidad} ya cuenta con este documento?</p>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">¿El {entidad} ya cuenta con este documento?</p>
             <p className="mt-1">
               Si aún no lo tiene, pasará a En trámite y se creará su checklist.
             </p>
@@ -223,7 +223,7 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
         onCerrar={() => setModal(null)}
       >
         {modal === 'verificacion' && (
-          <p className="mb-3 text-sm text-slate-600">
+          <p className="mb-3 text-sm text-ink-soft">
             Registra el número y la fecha de emisión que aparecen en el documento.
           </p>
         )}
@@ -271,10 +271,10 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }): ReactElement {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+      <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-soft/80">
         {etiqueta}
       </dt>
-      <dd className="mt-0.5 text-sm text-slate-800">{valor}</dd>
+      <dd className="mt-0.5 text-sm text-ink">{valor}</dd>
     </div>
   )
 }
@@ -297,11 +297,11 @@ function SinDocumento({
   mensaje: string
 }): ReactElement {
   return (
-    <section className="rounded-lg border border-dashed border-slate-300 bg-white p-5">
-      <h2 className="border-l-4 border-slate-300 pl-3 text-lg font-semibold text-slate-800">
+    <section className="rounded-2xl border border-dashed border-line bg-white p-5">
+      <h2 className="border-l-4 border-brand-200 pl-3 font-display text-lg font-semibold tracking-tight text-ink">
         {titulo}
       </h2>
-      <p className="mt-2 pl-4 text-sm text-slate-600">{mensaje}</p>
+      <p className="mt-2 pl-4 text-sm text-ink-soft">{mensaje}</p>
     </section>
   )
 }
@@ -329,7 +329,7 @@ function ModalConfirmacion({
 }): ReactElement {
   return (
     <Modal abierto={abierto} titulo={titulo} onCerrar={onCerrar}>
-      <p className="text-sm text-slate-700">{mensaje}</p>
+      <p className="text-sm leading-6 text-ink-soft">{mensaje}</p>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
       <div className="mt-4 flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCerrar} disabled={procesando}>

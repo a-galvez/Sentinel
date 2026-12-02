@@ -44,16 +44,16 @@ export function ConfirmarBaja({
   return (
     <section
       aria-labelledby="confirmar-baja-titulo"
-      className="flex flex-col gap-3 rounded-md border border-slate-200 border-l-4 border-l-red-400 bg-white p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-red-200 border-l-4 border-l-red-400 bg-red-50/50 p-5"
     >
       <h2
         id="confirmar-baja-titulo"
-        className="text-sm font-semibold text-slate-800"
+        className="font-display text-base font-semibold tracking-tight text-ink"
       >
         ¿Dar de baja “{nombre}”?
       </h2>
 
-      <p className="text-sm text-slate-600">
+      <p className="text-sm leading-6 text-ink-soft">
         También se darán de baja su licencia y su checklist. Los datos no se borran,
         pero dejará de aparecer en listas, alertas y dashboard.
       </p>

@@ -8,8 +8,8 @@ type Clave = 'vencido' | 'porVencer' | 'vigente' | 'enTramite' | 'noVerificado'
 const segmentos: { clave: Clave; texto: string; color: string; punto: string }[] = [
   { clave: 'vencido', texto: 'Vencido', color: '#dc2626', punto: 'bg-red-600' },
   { clave: 'porVencer', texto: 'Por vencer', color: '#f59e0b', punto: 'bg-amber-500' },
-  { clave: 'vigente', texto: 'Vigente', color: '#10b981', punto: 'bg-emerald-500' },
-  { clave: 'enTramite', texto: 'En trámite', color: '#0ea5e9', punto: 'bg-sky-500' },
+  { clave: 'vigente', texto: 'Vigente', color: '#0c7565', punto: 'bg-brand-600' },
+  { clave: 'enTramite', texto: 'En trámite', color: '#0284c7', punto: 'bg-sky-600' },
   { clave: 'noVerificado', texto: 'No verificado', color: '#94a3b8', punto: 'bg-slate-400' },
 ]
 
@@ -30,10 +30,12 @@ export function DonaEstados({
   const datosGrafico = total > 0 ? datos : [{ nombre: 'Sin datos', valor: 1, color: '#f1f5f9' }]
 
   return (
-    <section className="rounded-lg bg-white p-5 shadow-[shadow:rgba(50,50,93,0.25)_0px_6px_12px_-2px,rgba(0,0,0,0.3)_0px_3px_7px_-3px]">
+    <section className="rounded-2xl border border-line bg-white p-5 shadow-card">
       <div className="mb-4 flex items-baseline justify-between gap-2">
-        <h3 className="text-base font-semibold text-slate-800">{titulo}</h3>
-        <span className="text-xs text-slate-600">{total} en total</span>
+        <h3 className="font-display text-base font-semibold tracking-tight text-ink">{titulo}</h3>
+        <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
+          {total} en total
+        </span>
       </div>
 
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-around">
@@ -59,8 +61,8 @@ export function DonaEstados({
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-3xl font-bold tabular-nums text-slate-800">{total}</span>
-            <span className="text-xs text-slate-500">en total</span>
+            <span className="font-display text-3xl font-semibold tabular-nums text-ink">{total}</span>
+            <span className="text-xs text-ink-soft">en total</span>
           </div>
         </div>
 
@@ -71,9 +73,9 @@ export function DonaEstados({
             return (
               <li key={s.clave} className="flex items-center gap-2 text-sm">
                 <span className={`h-3 w-3 shrink-0 rounded-full ${s.punto}`} />
-                <span className="flex-1 text-slate-700">{s.texto}</span>
-                <span className="font-semibold tabular-nums text-slate-800">{valor}</span>
-                <span className="w-10 text-right text-xs tabular-nums text-slate-500">{pct}%</span>
+                <span className="flex-1 text-ink-soft">{s.texto}</span>
+                <span className="font-semibold tabular-nums text-ink">{valor}</span>
+                <span className="w-10 text-right text-xs tabular-nums text-ink-soft">{pct}%</span>
               </li>
             )
           })}

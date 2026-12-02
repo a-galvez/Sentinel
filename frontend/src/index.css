@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+/*
+ * Tokens del tema de Sentinel para Tailwind v4.
+ * Solo configuración de diseño: colores, tipografía y sombras.
+ */
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --color-brand-50: #eef8f5;
+  --color-brand-100: #d6efe8;
+  --color-brand-200: #aedfd5;
+  --color-brand-300: #7bc9bb;
+  --color-brand-400: #44ab9a;
+  --color-brand-500: #168d7b;
+  --color-brand-600: #0c7565;
+  --color-brand-700: #0a5f53;
+  --color-brand-800: #0a4d44;
+  --color-brand-900: #093f39;
+
+  --color-paper: #f5f8f6;
+  --color-ink: #122a2c;
+  --color-ink-soft: #55706f;
+  --color-line: #dce7e2;
+
+  --shadow-card: 0 1px 2px rgb(18 42 44 / 0.04), 0 18px 40px -26px rgb(18 42 44 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(18 42 44 / 0.04), 0 8px 24px -18px rgb(18 42 44 / 0.35);
+}

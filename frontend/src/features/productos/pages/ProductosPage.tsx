@@ -61,11 +61,16 @@ export function ProductosPage(): ReactElement {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-800">Productos</h1>
-          <p className="text-sm text-slate-500">
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+            Catálogo sanitario
+          </p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Productos
+          </h1>
+          <p className="text-sm text-ink-soft">
             Registro sanitario de los productos de tu empresa.
           </p>
         </div>
@@ -84,7 +89,7 @@ export function ProductosPage(): ReactElement {
       {aviso && (
         <p
           role="status"
-          className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800"
+          className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800"
         >
           {aviso}
         </p>
@@ -93,9 +98,9 @@ export function ProductosPage(): ReactElement {
       {loading && !data && <Spinner />}
 
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-2xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-700">
           <p>{error.message}</p>
-          <Button type="button" variant="secondary" className="mt-2" onClick={reload}>
+          <Button type="button" variant="secondary" className="mt-3" onClick={reload}>
             Reintentar
           </Button>
         </div>

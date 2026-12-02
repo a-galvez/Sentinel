@@ -26,7 +26,7 @@ export function ExpedientePage({ id }: { id: string }): ReactElement {
 
       return (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-ink-soft">
             {noEncontrado
               ? 'El producto no existe o fue dado de baja.'
               : error.message}
@@ -34,7 +34,7 @@ export function ExpedientePage({ id }: { id: string }): ReactElement {
           <div className="flex gap-2">
             <a
               href={`#/productos/${id}`}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50"
             >
               Volver al producto
             </a>
@@ -62,7 +62,10 @@ export function ExpedientePage({ id }: { id: string }): ReactElement {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <a href={`#/productos/${id}`} className="text-sm font-medium text-teal-700 hover:underline">
+        <a
+          href={`#/productos/${id}`}
+          className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+        >
           ← Volver al producto
         </a>
         <Button type="button" onClick={() => window.print()}>
@@ -70,17 +73,19 @@ export function ExpedientePage({ id }: { id: string }): ReactElement {
         </Button>
       </div>
 
-      <article className="flex flex-col gap-5 rounded-md border border-slate-200 bg-white p-5 print:border-0 print:p-0">
-        <header className="flex flex-col gap-1 border-b border-slate-200 pb-4">
-          <p className="text-xs uppercase tracking-wide text-slate-500">
+      <article className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 shadow-card print:border-0 print:shadow-none print:p-0">
+        <header className="flex flex-col gap-1 border-b border-line pb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">
             {data.empresa.nombre || '—'}
           </p>
-          <h1 className="text-2xl font-semibold text-slate-800">Expediente del producto</h1>
-          <p className="text-lg text-slate-700">{data.producto.nombre}</p>
-          <p className="text-sm text-slate-500">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            Expediente del producto
+          </h1>
+          <p className="text-lg text-ink">{data.producto.nombre}</p>
+          <p className="text-sm text-ink-soft">
             Categoría: {data.producto.categoria.nombre}
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-ink-soft/70">
             Generado el {formatearFechaHora(data.generadoEn)}
           </p>
         </header>

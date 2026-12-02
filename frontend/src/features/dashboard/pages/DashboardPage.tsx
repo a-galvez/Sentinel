@@ -18,9 +18,9 @@ function ErrorBloque({
   onReintentar: () => void
 }): ReactElement {
   return (
-    <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+    <div className="rounded-2xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-700">
       <p>{mensaje}</p>
-      <Button variant="secondary" className="mt-2" onClick={onReintentar}>
+      <Button variant="secondary" className="mt-3" onClick={onReintentar}>
         Reintentar
       </Button>
     </div>
@@ -42,12 +42,12 @@ function Seccion({
     <section className="flex flex-col gap-4">
       <div>
         <div className="flex items-center gap-3">
-          <span className="h-6 w-1.5 shrink-0 rounded-full bg-teal-700" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-slate-800">{titulo}</h2>
-          <div className="h-px flex-1 bg-slate-300" aria-hidden="true" />
+          <span className="h-6 w-1.5 shrink-0 rounded-full bg-brand-600" aria-hidden="true" />
+          <h2 className="font-display text-lg font-semibold tracking-tight text-ink">{titulo}</h2>
+          <div className="h-px flex-1 bg-line" aria-hidden="true" />
           {derecha}
         </div>
-        {descripcion && <p className="mt-1 pl-4.5 text-sm text-slate-500">{descripcion}</p>}
+        {descripcion && <p className="mt-1 pl-4.5 text-sm text-ink-soft">{descripcion}</p>}
       </div>
       {children}
     </section>
@@ -59,10 +59,15 @@ export function DashboardPage(): ReactElement {
   const alertas = useFetch<AlertasResponse>('/alertas', alertasResponseSchema)
 
   return (
-    <div className="flex flex-col gap-10">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-800">Panel de riesgo</h1>
-        <p className="text-sm text-slate-500">
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-1.5">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+          Panel · Control sanitario
+        </p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          Panel de riesgo
+        </h1>
+        <p className="max-w-2xl text-sm leading-6 text-ink-soft">
           Lo que requiere atención y cómo se distribuyen tus documentos.
           {resumen.data && ` Referencia: ${formatearFecha(resumen.data.fechaReferencia)}.`}
         </p>
@@ -91,7 +96,7 @@ export function DashboardPage(): ReactElement {
         titulo="Alertas de vencimiento"
         derecha={
           alertas.data && alertas.data.total > 0 ? (
-            <span className="text-xs text-slate-500">{alertas.data.total} en total</span>
+            <span className="text-xs font-medium text-ink-soft">{alertas.data.total} en total</span>
           ) : null
         }
       >

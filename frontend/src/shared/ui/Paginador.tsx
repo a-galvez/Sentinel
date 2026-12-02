@@ -24,26 +24,28 @@ export function Paginador({
   return (
     <nav
       aria-label="Paginación"
-      className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600"
+      className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft"
     >
-      <p>
+      <p className="tabular-nums">
         Mostrando {desde}–{hasta} de {total}
       </p>
       <div className="flex items-center gap-2">
         <Button
           type="button"
           variant="secondary"
+          className="px-3 py-2"
           onClick={() => onCambiarPagina(pagina - 1)}
           disabled={pagina <= 1}
         >
           Anterior
         </Button>
-        <span>
+        <span className="px-1 text-ink-soft tabular-nums">
           Página {pagina} de {totalPaginas}
         </span>
         <Button
           type="button"
           variant="secondary"
+          className="px-3 py-2"
           onClick={() => onCambiarPagina(pagina + 1)}
           disabled={pagina >= totalPaginas}
         >
