@@ -205,7 +205,7 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
           )}
           {emitido && (
             <Button type="button" variant="danger" onClick={() => abrir('baja')}>
-              Dar de baja documento
+              Reiniciar documento
             </Button>
           )}
         </div>
@@ -253,9 +253,9 @@ export function DocumentoPanel({ origen, id, onCambio, actualizacion }: Props): 
 
       <ModalConfirmacion
         abierto={modal === 'baja'}
-        titulo="Dar de baja el documento"
-        mensaje={`El documento dejará de aparecer en alertas, dashboard y expediente. El ${entidad} no se da de baja.`}
-        textoConfirmar="Dar de baja"
+        titulo="Reiniciar el documento"
+        mensaje={`El documento volverá a No verificado y podrás indicar de nuevo si ya lo tienes. Se borrarán su número, fechas y checklist. El ${entidad} no se da de baja.`}
+        textoConfirmar="Reiniciar"
         variante="danger"
         procesando={procesando}
         error={errorAccion}

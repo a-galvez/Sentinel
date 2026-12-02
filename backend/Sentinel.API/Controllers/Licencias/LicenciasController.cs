@@ -202,8 +202,16 @@ public sealed class LicenciasController(
         if (licencia?.TipoDocumentoId is null)
             throw new NotFoundException(MensajeNoEncontrado);
 
-        // Solo la licencia: el establecimiento no se da de baja.
-        licencia.DadoDeBaja = true;
+        // Reinicio: en lugar de ocultar la licencia, se devuelve a su estado inicial
+        // para que el usuario pueda volver a indicar si ya la tiene. El establecimiento
+        // no se da de baja.
+        licencia.DadoDeBaja = false;
+        licencia.Estado = EstadoVencimiento.NoVerificado;
+        licencia.NumeroLicencia = null;
+        licencia.FechaEmision = null;
+        licencia.FechaVencimiento = null;
+
+        await checklists.EliminarDeLicenciaAsync(licencia.LicenciaSanitariaId, ct);
 
         await unitOfWork.SaveChangesAsync(ct);
 

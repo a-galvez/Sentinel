@@ -75,8 +75,8 @@
 - La categoría no se puede cambiar.
 - Al dar de baja un producto se pide confirmación.
 - Un producto dado de baja desaparece de la lista, las alertas y el dashboard, pero sus datos no se borran.
-- Puedo dar de baja solo el registro de un producto, con confirmación. El producto no se da de baja.
-- Un registro dado de baja desaparece de las alertas, el dashboard y el expediente, pero sus datos no se borran.
+- Puedo reiniciar solo el registro de un producto, con confirmación. El producto no se da de baja.
+- Al reiniciar un registro, vuelve a No verificado y se limpian su número, fechas y checklist, para poder indicar de nuevo si ya lo tiene.
 - Un producto de otra empresa responde como si no existiera.
 
 ---

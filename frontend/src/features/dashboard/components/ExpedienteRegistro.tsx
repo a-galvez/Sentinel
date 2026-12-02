@@ -12,7 +12,7 @@ export function ExpedienteRegistro({ registro }: Props): ReactElement {
         <h2 className="text-base font-semibold text-slate-800">Sin registro sanitario</h2>
         <p>
           Este producto se guardó sin registro porque no existe una regla que aplique a su
-          categoría o porque el registro fue dado de baja.
+          categoría.
         </p>
       </section>
     )
