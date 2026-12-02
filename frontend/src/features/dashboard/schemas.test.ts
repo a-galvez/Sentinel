@@ -157,7 +157,7 @@ describe('expedienteSchema', () => {
     expect(expedienteSchema.safeParse(sinTipo).success).toBe(true)
   })
 
-  it('acepta requisitos sin las columnas obligatorio', () => {
+  it('rechaza requisitos sin la columna obligatorio', () => {
     const sinObligatorio = {
       ...expediente,
       checklist: {
@@ -166,9 +166,7 @@ describe('expedienteSchema', () => {
       },
     }
 
-    const parsed = expedienteSchema.safeParse(sinObligatorio)
-    expect(parsed.success).toBe(true)
-    expect(parsed.success && parsed.data.checklist?.requisitos[0].obligatorio).toBeUndefined()
+    expect(expedienteSchema.safeParse(sinObligatorio).success).toBe(false)
   })
 
   it('rechaza generadoEn que no es fecha y hora ISO', () => {

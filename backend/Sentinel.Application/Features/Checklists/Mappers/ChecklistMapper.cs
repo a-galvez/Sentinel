@@ -12,7 +12,8 @@ public static class ChecklistMapper
 {
     public static List<RequisitoChecklistDto> Requisitos(
         IReadOnlyList<FilaConRequisito> filas,
-        IReadOnlyDictionary<Guid, string> responsables)
+        IReadOnlyDictionary<Guid, string> responsables,
+        IReadOnlyDictionary<int, bool> obligatorios)
         => filas
             .OrderBy(f => f.Fila.Orden)
             .ThenBy(f => f.Fila.RequisitoId)
@@ -22,6 +23,7 @@ public static class ChecklistMapper
                 RequisitoId = f.Fila.RequisitoId,
                 Descripcion = f.Requisito.Descripcion,
                 TipoRequisito = NombreTipoRequisito(f.Requisito.TipoRequisitoId),
+                Obligatorio = obligatorios.GetValueOrDefault(f.Fila.RequisitoId, true),
                 Orden = f.Fila.Orden,
                 Estado = f.Fila.Estado.ToString(),
                 Responsable = f.Fila.ResponsableUsuarioId is { } responsableId

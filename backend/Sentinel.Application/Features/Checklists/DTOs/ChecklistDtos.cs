@@ -19,6 +19,7 @@ public sealed class RequisitoChecklistDto
     public int RequisitoId { get; set; }
     public string Descripcion { get; set; } = string.Empty;
     public string TipoRequisito { get; set; } = string.Empty;
+    public bool Obligatorio { get; set; }
     public int Orden { get; set; }
     public string Estado { get; set; } = string.Empty;
     public ResponsableDto? Responsable { get; set; }

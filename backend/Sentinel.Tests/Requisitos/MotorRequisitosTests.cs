@@ -34,17 +34,34 @@ public class MotorRequisitosTests
         Assert.Equal(CatalogoIds.TiposDocumento.RegistroSanitarioProducto, resultado);
     }
 
-    // Sin regla para la categoría: null (H11 "no aplica").
+    // Cada categoría sembrada tiene su documento.
     [Theory]
-    [InlineData(CatalogoIds.CategoriasProducto.Cosmetico)]
-    [InlineData(CatalogoIds.CategoriasProducto.Alimento)]
-    [InlineData(CatalogoIds.CategoriasProducto.DispositivoMedico)]
-    public async Task Producto_sin_regla_devuelve_null(int categoria)
+    [InlineData(CatalogoIds.CategoriasProducto.Cosmetico,
+                CatalogoIds.TiposDocumento.RegistroCosmeticoProducto)]
+    [InlineData(CatalogoIds.CategoriasProducto.DispositivoMedico,
+                CatalogoIds.TiposDocumento.RegistroDispositivoMedico)]
+    [InlineData(CatalogoIds.CategoriasProducto.Alimento,
+                CatalogoIds.TiposDocumento.RegistroSanitarioAlimento)]
+    public async Task Producto_con_regla_devuelve_su_documento(int categoria, int esperado)
     {
         var (db, motor) = await PrepararAsync();
         await using var _ = db;
 
         var producto = ProductoBuilder.Crear(EmpresaId, categoriaProductoId: categoria);
+
+        var resultado = await motor.ElegirDocumentoParaProductoAsync(producto, default);
+
+        Assert.Equal(esperado, resultado);
+    }
+
+    // Sin regla para la categoría: null (H11 "no aplica").
+    [Fact]
+    public async Task Producto_sin_regla_devuelve_null()
+    {
+        var (db, motor) = await PrepararAsync();
+        await using var _ = db;
+
+        var producto = ProductoBuilder.Crear(EmpresaId, categoriaProductoId: 99);
 
         var resultado = await motor.ElegirDocumentoParaProductoAsync(producto, default);
 
@@ -144,9 +161,9 @@ public class MotorRequisitosTests
         });
         await db.SaveChangesAsync();
 
-        // Cosmético no tiene regla propia, así que la única candidata es esta.
+        // Categoría sin regla propia: la única candidata es la regla comodín.
         var producto = ProductoBuilder.Crear(EmpresaId,
-            categoriaProductoId: CatalogoIds.CategoriasProducto.Cosmetico);
+            categoriaProductoId: 99);
 
         var resultado = await motor.ElegirDocumentoParaProductoAsync(producto, default);
 

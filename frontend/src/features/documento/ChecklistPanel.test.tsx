@@ -12,7 +12,7 @@ function checklist(estado: 'Pendiente' | 'Cumplido'): Checklist {
     tipoDocumento: { tipoDocumentoId: 1, codigo: 'REG-MED', nombre: 'Registro', vigenciaMeses: 60 },
     avance: { cumplidos: estado === 'Cumplido' ? 1 : 0, total: 1, porcentaje: 0 },
     requisitos: [
-      { checklistRequisitoId: '22222222-2222-4222-8222-222222222222', requisitoId: 1, descripcion: 'Solicitud', tipoRequisito: 'Documento', orden: 0, estado },
+      { checklistRequisitoId: '22222222-2222-4222-8222-222222222222', requisitoId: 1, descripcion: 'Solicitud', tipoRequisito: 'Documento', obligatorio: true, orden: 0, estado },
     ],
   }
 }

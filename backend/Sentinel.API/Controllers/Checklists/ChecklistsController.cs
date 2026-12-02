@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sentinel.Application.Abstractions.Repositories;
 using Sentinel.Application.Features.Checklists.DTOs;
@@ -7,6 +8,7 @@ namespace Sentinel.API.Controllers.Checklists;
 
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ChecklistsController : ControllerBase
 {
@@ -32,12 +34,19 @@ public class ChecklistsController : ControllerBase
             return BadRequest(validationResult.Errors);
         }
 
-        var actualizado = await _checklistRequisitos.UpdateAsync(id, request.Estado!.Value);
-        if (actualizado is null)
-        {
-            return NotFound();
-        }
+        var resultado = await _checklistRequisitos.UpdateAsync(id, request.Estado!.Value);
 
-        return NoContent();
+        return resultado switch
+        {
+            ResultadoActualizacionChecklist.Actualizado => NoContent(),
+            ResultadoActualizacionChecklist.NoEncontrado => NotFound(),
+            ResultadoActualizacionChecklist.SoloLectura => Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "Conflicto",
+                Detail = "El documento ya fue emitido; el checklist es de solo lectura."
+            }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Application.Features.Productos.DTOs;
 using Sentinel.Domain.Constantes;
+using Sentinel.Domain.Entities;
 using Sentinel.Domain.Enums;
 
 namespace Sentinel.Tests.Productos;
@@ -68,13 +69,22 @@ public class ProductosControllerTests : ProductosTestBase
     public async Task Crear_sin_regla_devuelve_201_con_mensaje_y_sin_registro()
     {
         await using var db = await CrearBaseAsync();
+
+        // Categoría temporal sin regla: las categorías sembradas ya tienen documento.
+        db.CategoriasProducto.Add(new CategoriaProducto
+        {
+            CategoriaProductoId = 99,
+            Nombre = "Sin regla"
+        });
+        await db.SaveChangesAsync(default);
+
         var controller = CrearProductosController(db);
 
         var result = await controller.Crear(
             new CrearProductoRequest
             {
-                Nombre = "Crema hidratante",
-                CategoriaProductoId = CatalogoIds.CategoriasProducto.Cosmetico
+                Nombre = "Producto sin regla",
+                CategoriaProductoId = 99
             },
             default);
 

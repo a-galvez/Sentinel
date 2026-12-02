@@ -42,7 +42,7 @@ public class ObtenerLicenciaTests : LicenciasTestBase
         Assert.Equal("LIC-FARM", dto.TipoDocumento.Codigo);
         Assert.Equal("Licencia sanitaria de farmacia", dto.TipoDocumento.Nombre);
         Assert.Equal("ARSA", dto.TipoDocumento.AutoridadEmisora);
-        Assert.Equal(12, dto.TipoDocumento.VigenciaMeses);
+        Assert.Equal(24, dto.TipoDocumento.VigenciaMeses);
         Assert.Equal("Vigente", dto.Estado);
         Assert.Equal("LIC-DEMO", dto.Numero);
         Assert.Equal(Hoy.AddDays(-10), dto.FechaEmision);

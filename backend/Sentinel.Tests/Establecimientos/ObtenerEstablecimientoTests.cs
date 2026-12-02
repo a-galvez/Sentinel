@@ -53,7 +53,7 @@ public class ObtenerEstablecimientoTests : EstablecimientosTestBase
         Assert.Equal("LIC-DROG", licencia.TipoDocumento.Codigo);
         Assert.Equal("Licencia sanitaria de droguería", licencia.TipoDocumento.Nombre);
         Assert.Equal("ARSA", licencia.TipoDocumento.AutoridadEmisora);
-        Assert.Equal(12, licencia.TipoDocumento.VigenciaMeses);
+        Assert.Equal(24, licencia.TipoDocumento.VigenciaMeses);
         Assert.Equal(100, licencia.DiasParaVencer);
         Assert.False(licencia.RequiereVerificacion);
     }
