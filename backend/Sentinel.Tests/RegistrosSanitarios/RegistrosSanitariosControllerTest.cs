@@ -53,10 +53,14 @@ public class RegistrosSanitariosControllerTests : ProductosTestBase
 
         Assert.Equal("EnTramite", dto.Estado);
         Assert.True(dto.TieneChecklist);
-        Assert.Equal(
-            6,
-            await db.ChecklistRequisitos.CountAsync(
-                c => c.ProductoId == producto.ProductoId));
+
+        var filas = await db.ChecklistRequisitos
+            .Where(c => c.ProductoId == producto.ProductoId)
+            .OrderBy(c => c.Orden)
+            .ToListAsync();
+
+        Assert.Equal(13, filas.Count);
+        Assert.Equal(Enumerable.Range(1, 13), filas.Select(f => f.Orden));
     }
 
     [Fact]

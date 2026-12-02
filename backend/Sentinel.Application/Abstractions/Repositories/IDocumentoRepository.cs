@@ -22,6 +22,7 @@ public interface IDocumentoRepository
     Task<bool> ExisteDocumentoRequisitoAsync(int tipoDocumentoId, int tipoTramiteId, int requisitoId, CancellationToken ct);
     Task<List<int>> RequisitosDeDocumentoAsync(int tipoDocumentoId, int tipoTramiteId, CancellationToken ct);
     Task<Dictionary<int, int>> OrdenesDeDocumentoAsync(int tipoDocumentoId, int tipoTramiteId, CancellationToken ct);
+    Task<Dictionary<int, bool>> ObligatoriosDeDocumentoAsync(int tipoDocumentoId, int tipoTramiteId, CancellationToken ct);
     void AgregarDocumentoRequisito(DocumentoRequisito entidad);
 
     // --- DocumentoDependencia ---

@@ -140,6 +140,11 @@ public sealed class LicenciasController(
             documentos,
             ct);
 
+        var obligatorios = await documentos.ObligatoriosDeDocumentoAsync(
+            tipoDocumentoId,
+            CatalogoIds.TiposTramite.AltaEstablecimiento,
+            ct);
+
         return Ok(new ChecklistDto
         {
             Origen = "Licencia",
@@ -151,7 +156,7 @@ public sealed class LicenciasController(
                 Bloqueado = faltantes.Count > 0,
                 Faltantes = faltantes
             },
-            Requisitos = ChecklistMapper.Requisitos(filas, responsables)
+            Requisitos = ChecklistMapper.Requisitos(filas, responsables, obligatorios)
         });
     }
 

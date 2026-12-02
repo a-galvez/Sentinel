@@ -134,7 +134,12 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
                 .Distinct(),
             ct);
 
-        var requisitos = ChecklistMapper.Requisitos(filas, responsables);
+        var obligatorios = await _documentos.ObligatoriosDeDocumentoAsync(
+            tipoDocumentoId,
+            CatalogoIds.TiposTramite.AltaProducto,
+            ct);
+
+        var requisitos = ChecklistMapper.Requisitos(filas, responsables, obligatorios);
 
         var dto = new ChecklistDto
         {
@@ -261,22 +266,31 @@ public class RegistrosSanitariosController : ProductosApiControllerBase
             registro.Estado = EstadoVencimiento.EnTramite;
 
             // El motor ya no crea checklist: el caso de uso lo copia desde el documento.
-            var requisitos = await _documentos.RequisitosDeDocumentoAsync(
-                registro.TipoDocumentoId.Value,
-                CatalogoIds.TiposTramite.AltaProducto,
-                ct);
-
-            foreach (var requisitoId in requisitos)
+            if (!await _checklists.ExisteParaProductoAsync(productoId, ct))
             {
-                _checklists.Agregar(new ChecklistRequisito
+                var requisitos = await _documentos.RequisitosDeDocumentoAsync(
+                    registro.TipoDocumentoId.Value,
+                    CatalogoIds.TiposTramite.AltaProducto,
+                    ct);
+
+                var ordenes = await _documentos.OrdenesDeDocumentoAsync(
+                    registro.TipoDocumentoId.Value,
+                    CatalogoIds.TiposTramite.AltaProducto,
+                    ct);
+
+                foreach (var requisitoId in requisitos)
                 {
-                    ChecklistRequisitoId = Guid.NewGuid(),
-                    EmpresaId = _tenant.EmpresaId,
-                    RequisitoId = requisitoId,
-                    TipoTramiteId = CatalogoIds.TiposTramite.AltaProducto,
-                    ProductoId = productoId,
-                    Estado = EstadoRequisito.Pendiente
-                });
+                    _checklists.Agregar(new ChecklistRequisito
+                    {
+                        ChecklistRequisitoId = Guid.NewGuid(),
+                        EmpresaId = _tenant.EmpresaId,
+                        RequisitoId = requisitoId,
+                        TipoTramiteId = CatalogoIds.TiposTramite.AltaProducto,
+                        ProductoId = productoId,
+                        Estado = EstadoRequisito.Pendiente,
+                        Orden = ordenes.GetValueOrDefault(requisitoId)
+                    });
+                }
             }
         }
 
